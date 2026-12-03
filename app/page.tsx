@@ -1,0 +1,2289 @@
+
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import "./portfolio.css";
+
+type Orb = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  baseRadius: number;
+  radius: number;
+  color: string;
+};
+
+const toolkitSkills = [
+  {
+    name: "Photoshop",
+    mark: "Ps",
+    icon: "photoshop",
+    rating: 3,
+    isAdobe: true,
+    row: 1,
+  },
+  {
+    name: "Illustrator",
+    mark: "Ai",
+    icon: "illustrator",
+    rating: 3,
+    isAdobe: true,
+    row: 2,
+  },
+  {
+    name: "Lightroom",
+    mark: "Lr",
+    icon: "lightroom",
+    rating: 3,
+    isAdobe: true,
+    row: 3,
+  },
+  {
+    name: "Premiere Pro",
+    mark: "Pr",
+    icon: "premiere",
+    rating: 3,
+    isAdobe: true,
+    row: 4,
+  },
+  {
+    name: "After Effects",
+    mark: "Ae",
+    icon: "after-effects",
+    rating: 3,
+    isAdobe: true,
+    row: 5,
+  },
+  {
+    name: "CapCut",
+    mark: "",
+    icon: "capcut",
+    rating: 4,
+    isAdobe: false,
+    row: 6,
+  },
+  { name: "Canva", mark: "", icon: "canva", rating: 4, isAdobe: false, row: 1 },
+  {
+    name: "AI Generative",
+    mark: "",
+    icon: "ai-generative",
+    rating: 5,
+    isAdobe: false,
+    row: 2,
+  },
+  { name: "MatrixGold", mark: "", icon: "matrixgold", rating: 3, isAdobe: false, row: 3 },
+  { name: "JewelCAD 5.1", mark: "", icon: "jewelcad", rating: 3, isAdobe: false, row: 4 },
+  {
+    name: "Microsoft Office",
+    mark: "",
+    icon: "microsoft-office",
+    rating: 4,
+    isAdobe: false,
+    row: 5,
+  },
+  { name: "VS Code", mark: "", icon: "vscode", rating: 3, isAdobe: false, row: 6 },
+  { name: "Photography", mark: "", icon: "photography", rating: 5, isAdobe: false, row: 1 },
+  { name: "Videography", mark: "", icon: "videography", rating: 4, isAdobe: false, row: 2 },
+  {
+    name: "Multimedia Editing",
+    mark: "",
+    icon: "multimedia",
+    rating: 3,
+    isAdobe: false,
+    row: 3,
+  },
+  { name: "Jewelry Manufacturing", mark: "", icon: "jewelry-manufacturing", rating: 5, isAdobe: false, row: 4 },
+  { name: "Graphic Design", mark: "GD", icon: "graphic-design", rating: 4, isAdobe: false, row: 5 },
+  { name: "Technical Drawing", mark: "TD", icon: "technical-drawing", rating: 4, isAdobe: false, row: 6 },
+  { name: "English Proficiency", mark: "EP", icon: "english-proficiency", rating: 3, isAdobe: false, row: 1 },
+  { name: "Illustrating", mark: "Il", icon: "illustrating", rating: 3, isAdobe: false, row: 2 },
+  { name: "Social Media Managing", mark: "SM", icon: "social-media-managing", rating: 5, isAdobe: false, row: 3 },
+  { name: "Digital Marketing", mark: "DM", icon: "digital-marketing", rating: 4, isAdobe: false, row: 4 },
+  { name: "E-commerce Managing", mark: "EC", icon: "ecommerce-management", rating: 5, isAdobe: false, row: 5 },
+  { name: "Business Managing", mark: "BM", icon: "business-managing", rating: 5, isAdobe: false, row: 6 },
+] as const;
+
+export default function Home() {
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const skillNavigationRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const field = fieldRef.current;
+    if (!field) return;
+
+    const hero = field.parentElement;
+    if (!hero) return;
+    const pageRoot = hero.parentElement;
+
+    const portfolioSection =
+      hero.parentElement?.querySelector<HTMLElement>("#portfolio");
+    const portfolioStage =
+      portfolioSection?.querySelector<HTMLElement>(".portfolio-stage");
+    const portfolioMediaCards =
+      portfolioSection?.querySelectorAll<HTMLElement>(".portfolio-media-card");
+    const portfolioMediaCount =
+      portfolioSection?.querySelector<HTMLElement>(".portfolio-media-count");
+    const portfolioMediaPreviousButton =
+      portfolioSection?.querySelector<HTMLButtonElement>(
+        ".portfolio-media-previous"
+      );
+    const portfolioMediaNextButton =
+      portfolioSection?.querySelector<HTMLButtonElement>(
+        ".portfolio-media-next"
+      );
+    const portfolioMediaStage =
+      portfolioSection?.querySelector<HTMLElement>(".portfolio-media-stage");
+    const portfolioMediaFinalPage =
+      portfolioSection?.querySelector<HTMLElement>(".portfolio-media-final-page");
+    const portfolioMediaFinalContent =
+      portfolioSection?.querySelector<HTMLElement>(".portfolio-media-final-content");
+    const portfolioToolkitTitleOverlay =
+      hero.parentElement?.querySelector<HTMLElement>(
+        ".portfolio-toolkit-title-overlay"
+      );
+    const portfolioSkillsGrid =
+      portfolioSection?.querySelector<HTMLElement>(".portfolio-skills-grid");
+    const portfolioSkillItems =
+      portfolioSection?.querySelectorAll<HTMLElement>(".portfolio-skill-item");
+    const exploreWorkLink =
+      hero.querySelector<HTMLAnchorElement>(".hero-actions .button-primary");
+    const introduction = hero.parentElement?.querySelector<HTMLElement>("#about");
+    const introductionCopy =
+      introduction?.querySelector<HTMLElement>(".introduction-copy");
+    const sunrise = introduction?.querySelector<HTMLElement>(".sunrise-sun");
+    const sectionTwoTransition =
+      introduction?.querySelector<HTMLElement>(".section-two-transition");
+    const polaroid = introduction?.querySelector<HTMLElement>(".polaroid");
+    const paperCurlMap =
+      introduction?.querySelector<SVGFEDisplacementMapElement>(
+        "#polaroid-page-curl-map"
+      );
+    const introductionClouds =
+      introduction?.querySelectorAll<HTMLElement>(".introduction-cloud");
+    let introductionObserver: IntersectionObserver | null = null;
+    let heroObserver: IntersectionObserver | null = null;
+    let sunProgressFrame = 0;
+    let hasEnteredHero = false;
+    let lastScrollY = window.scrollY;
+    let scrollDirection = 0;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const sceneExitVectors = new Map<HTMLElement, { x: number; y: number }>();
+    const sunTransitionScrollDistance = 0.55;
+    const polaroidEntranceDelay = 0;
+    const polaroidEntranceDuration = 1200;
+    let polaroidProgress = 0;
+    let polaroidAnimationFrame = 0;
+    let polaroidStartTimeout: number | null = null;
+    let polaroidAnimationStartTime = 0;
+    let polaroidArrivalTime = 0;
+    let polaroidEntranceScrollProgress: number | null = null;
+    let polaroidArrivalScrollProgress: number | null = null;
+    let portfolioZoomFocus: {
+      originX: number;
+      originY: number;
+      centerX: number;
+      centerY: number;
+      width: number;
+      height: number;
+    } | null = null;
+    let portfolioZoomViewportWidth = window.innerWidth;
+    let portfolioZoomViewportHeight = window.innerHeight;
+    let autoplayScrollAnimationFrame = 0;
+    let autoplayPauseTimeout: number | null = null;
+    let isAutoplayScrollRunning = false;
+    let toolkitScrollMode: "idle" | "transitioning" = "idle";
+    let toolkitScrollStep = 0;
+    let toolkitScrollAnimationFrame = 0;
+    let toolkitTouchStartY: number | null = null;
+    let activePortfolioMediaIndex = 0;
+
+    if (!prefersReducedMotion && "IntersectionObserver" in window) {
+      heroObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const isVisible = Boolean(
+            entry?.isIntersecting && entry.intersectionRatio >= 0.6
+          );
+          hero.classList.toggle("is-visible", isVisible);
+
+          if (isVisible && !hasEnteredHero) {
+            hero.classList.add("has-entered");
+            field.classList.add("is-entering");
+            hasEnteredHero = true;
+          }
+        },
+        { threshold: 0.6 }
+      );
+      heroObserver.observe(hero);
+    } else {
+      hero.classList.add("is-visible");
+      hero.classList.add("has-entered");
+      field.classList.add("is-entering");
+    }
+
+    if (introductionCopy && "IntersectionObserver" in window) {
+      introductionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          entry.target.classList.toggle("is-visible", entry.isIntersecting);
+          if (entry.isIntersecting) {
+            schedulePolaroidEntrance();
+          } else if (
+            scrollDirection > 0 &&
+            polaroidProgress < 1 &&
+            getIntroductionProgress() >= sunTransitionScrollDistance
+          ) {
+            const progress = getIntroductionProgress();
+            completePolaroidEntrance(
+              Math.max(0, progress - sunTransitionScrollDistance)
+            );
+            schedulePolaroidAnimation();
+          } else {
+            resetPolaroidEntrance();
+          }
+          scheduleSunProgress();
+        },
+        { threshold: 0.18 }
+      );
+      introductionObserver.observe(introductionCopy);
+    } else {
+      introductionCopy?.classList.add("is-visible");
+      schedulePolaroidEntrance();
+    }
+
+    const colors = [
+      "#00AFAA",
+      "#63C345",
+      "#FFD101",
+      "#E02418",
+      "#843274",
+      "#002069",
+    ];
+
+    const hoverColors = [
+      "#007A76",
+      "#4D852D",
+      "#8A7100",
+      "#C52D22",
+      "#843274",
+      "#002069",
+    ];
+
+    const navItems = hero.querySelectorAll<HTMLElement>(
+      ".nav-links a, .nav-contact"
+    );
+    const introductionLinks = hero.querySelectorAll<HTMLAnchorElement>(
+      'a[href="#about"]'
+    );
+
+    const orbs: Orb[] = [];
+    const elements: HTMLDivElement[] = [];
+
+    let width = field.clientWidth;
+    let height = field.clientHeight;
+    let animationId = 0;
+    let lastTime = 0;
+    let isRunning = true;
+
+    const pointer = { x: -1000, y: -1000 };
+    const count = window.innerWidth < 700 ? 11 : 19;
+
+    function getOrbScale() {
+      return Math.min(1, width / 1440);
+    }
+
+    function getSceneExitVector(element: HTMLElement) {
+      const cachedVector = sceneExitVectors.get(element);
+      if (cachedVector) return cachedVector;
+
+      const rect = element.getBoundingClientRect();
+      const exitOptions = [
+        { distance: rect.right, x: -rect.right - 24, y: 0 },
+        {
+          distance: window.innerWidth - rect.left,
+          x: window.innerWidth - rect.left + 24,
+          y: 0,
+        },
+        { distance: rect.bottom, x: 0, y: -rect.bottom - 24 },
+        {
+          distance: window.innerHeight - rect.top,
+          x: 0,
+          y: window.innerHeight - rect.top + 24,
+        },
+      ];
+      const nearestExit = exitOptions.reduce((nearest, option) =>
+        option.distance < nearest.distance ? option : nearest
+      );
+
+      sceneExitVectors.set(element, nearestExit);
+      return nearestExit;
+    }
+
+    function getIntroductionProgress() {
+      if (!introduction) return 0;
+
+      const scrollDistance = Math.max(
+        1,
+        introduction.offsetHeight - window.innerHeight
+      );
+      return Math.min(
+        1,
+        Math.max(0, -introduction.getBoundingClientRect().top / scrollDistance)
+      );
+    }
+
+    function completePolaroidEntrance(
+      arrivalProgress: number,
+      arrivalTime = performance.now()
+    ) {
+      if (polaroidStartTimeout !== null) {
+        window.clearTimeout(polaroidStartTimeout);
+        polaroidStartTimeout = null;
+      }
+      polaroidProgress = 1;
+      polaroidAnimationStartTime = 0;
+      polaroidArrivalTime = arrivalTime;
+      polaroidEntranceScrollProgress = null;
+      if (polaroidArrivalScrollProgress === null) {
+        polaroidArrivalScrollProgress = arrivalProgress;
+      }
+    }
+
+    function getPortfolioScrollMetrics() {
+      if (!portfolioSection) return null;
+
+      const viewportHeight = window.innerHeight;
+      const sectionTop =
+        window.scrollY + portfolioSection.getBoundingClientRect().top;
+      const scrollDistance = Math.max(
+        1,
+        portfolioSection.offsetHeight - viewportHeight
+      );
+      const toolkitHoldDistance = Math.min(
+        viewportHeight * 4,
+        Math.max(0, scrollDistance - viewportHeight)
+      );
+      const animationScrollDistance = Math.max(
+        1,
+        scrollDistance - toolkitHoldDistance
+      );
+      const transitionScrollDistance = Math.min(
+        viewportHeight * 0.6,
+        animationScrollDistance * 0.3
+      );
+      const mediaHoldDistance = Math.min(
+        viewportHeight * 0.15,
+        animationScrollDistance * 0.1
+      );
+      const mediaScrollDistance = Math.max(
+        1,
+        animationScrollDistance -
+          transitionScrollDistance -
+          mediaHoldDistance
+      );
+      return {
+        sectionTop,
+        scrollDistance,
+        animationScrollDistance,
+        transitionScrollDistance,
+        mediaHoldDistance,
+        mediaScrollDistance,
+      };
+    }
+
+    function updatePortfolioProgress() {
+      const metrics = getPortfolioScrollMetrics();
+      if (!metrics || !portfolioMediaCards?.length || prefersReducedMotion) {
+        return;
+      }
+
+      const {
+        sectionTop,
+        scrollDistance,
+        animationScrollDistance,
+        transitionScrollDistance,
+        mediaHoldDistance,
+        mediaScrollDistance,
+      } = metrics;
+      const scrolledDistance = Math.max(0, window.scrollY - sectionTop);
+      const mediaProgress = Math.min(
+        1,
+        scrolledDistance / mediaScrollDistance
+      );
+      const sectionThreeProgress = Math.min(
+        1,
+        Math.max(
+          0,
+          (scrolledDistance - mediaScrollDistance - mediaHoldDistance) /
+            (transitionScrollDistance * 0.8)
+        )
+      );
+      const toolkitExitRamp = Math.min(
+        1,
+        Math.max(
+          0,
+          (scrolledDistance -
+            animationScrollDistance -
+            window.innerHeight) /
+            window.innerHeight
+        )
+      );
+      const toolkitExitProgress =
+        toolkitExitRamp * toolkitExitRamp * (3 - 2 * toolkitExitRamp);
+      const toolkitGridRamp = Math.min(
+        1,
+        Math.max(
+          0,
+          (scrolledDistance -
+            animationScrollDistance -
+            window.innerHeight * 2) /
+            (window.innerHeight * 1.6)
+        )
+      );
+      const toolkitGridProgress =
+        toolkitGridRamp * toolkitGridRamp * (3 - 2 * toolkitGridRamp);
+      const easedZoomProgress =
+        sectionThreeProgress *
+        sectionThreeProgress *
+        (3 - 2 * sectionThreeProgress);
+      const spaceTransitionProgress = Math.min(
+        1,
+        Math.max(0, (easedZoomProgress - 0.55) / 0.45)
+      );
+      const easedSpaceTransitionProgress =
+        spaceTransitionProgress *
+        spaceTransitionProgress *
+        (3 - 2 * spaceTransitionProgress);
+      const getToolkitTextProgress = (
+        progressValue: number,
+        start: number,
+        end: number
+      ) => {
+        const progress = Math.min(
+          1,
+          Math.max(
+            0,
+            (progressValue - start) / (end - start)
+          )
+        );
+        return progress * progress * (3 - 2 * progress);
+      };
+      const toolkitHeadingProgress = getToolkitTextProgress(
+        sectionThreeProgress,
+        0.95,
+        0.98
+      );
+      portfolioToolkitTitleOverlay?.style.setProperty(
+        "opacity",
+        String(toolkitHeadingProgress * (1 - toolkitExitProgress))
+      );
+      portfolioMediaFinalContent?.style.setProperty(
+        "opacity",
+        String(1 - toolkitHeadingProgress)
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--space-transition-opacity",
+        String(easedSpaceTransitionProgress)
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-kicker-progress",
+        String(getToolkitTextProgress(sectionThreeProgress, 0.94, 0.97))
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-heading-progress",
+        String(toolkitHeadingProgress)
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-description-progress",
+        String(getToolkitTextProgress(sectionThreeProgress, 0.96, 0.99))
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-exit-progress",
+        String(toolkitExitProgress)
+      );
+      portfolioSkillsGrid?.setAttribute(
+        "aria-hidden",
+        toolkitGridProgress > 0.05 ? "false" : "true"
+      );
+      const toolkitPageSize = portfolioSkillItems
+        ? Math.ceil(portfolioSkillItems.length / 2)
+        : 0;
+      const toolkitItemAnimationDuration = 0.06;
+      const toolkitItemSequenceSpan = 0.24;
+      const toolkitItemStagger =
+        toolkitPageSize > 1
+          ? (toolkitItemSequenceSpan - toolkitItemAnimationDuration) /
+            (toolkitPageSize - 1)
+          : 0;
+      portfolioSkillItems?.forEach((item, index) => {
+        const pageIndex = Math.floor(index / toolkitPageSize);
+        const itemIndex = index % toolkitPageSize;
+        const getItemProgress = (start: number, staggerIndex: number) => {
+          const itemRamp = Math.min(
+            1,
+            Math.max(
+              0,
+              (toolkitGridRamp -
+                start -
+                staggerIndex * toolkitItemStagger) /
+                toolkitItemAnimationDuration
+            )
+          );
+          return itemRamp * itemRamp * (3 - 2 * itemRamp);
+        };
+        const enterProgress = getItemProgress(
+          pageIndex === 0 ? 0 : 0.7,
+          itemIndex
+        );
+        const exitProgress =
+          pageIndex === 0
+            ? getItemProgress(0.32, toolkitPageSize - 1 - itemIndex)
+            : 0;
+        const itemProgress = enterProgress * (1 - exitProgress);
+        const offsetProgress =
+          exitProgress > 0 ? exitProgress : 1 - enterProgress;
+        item.style.setProperty(
+          "--toolkit-item-progress",
+          String(itemProgress)
+        );
+        item.setAttribute("aria-hidden", itemProgress > 0.05 ? "false" : "true");
+        const enterDirection = item.classList.contains("is-left") ? -1 : 1;
+        const itemOffset =
+          enterDirection *
+          Math.min(window.innerWidth * 0.14, 180) *
+          offsetProgress;
+        item.style.setProperty(
+          "--toolkit-item-offset-x",
+          `${itemOffset}px`
+        );
+      });
+      const sequenceProgress = mediaProgress * portfolioMediaCards.length;
+      const activeIndex = Math.min(
+        portfolioMediaCards.length - 1,
+        Math.max(0, Math.ceil(sequenceProgress) - 1)
+      );
+
+      if (portfolioMediaCount) {
+        portfolioMediaCount.textContent = String(activeIndex + 1).padStart(
+          2,
+          "0"
+        );
+      }
+      activePortfolioMediaIndex = activeIndex;
+      if (portfolioMediaPreviousButton) {
+        portfolioMediaPreviousButton.disabled = activeIndex === 0;
+      }
+      if (portfolioMediaNextButton) {
+        portfolioMediaNextButton.disabled =
+          activeIndex === portfolioMediaCards.length - 1;
+      }
+
+      portfolioMediaCards.forEach((card, index) => {
+        const itemProgress = sequenceProgress - index;
+        let x = 120;
+        let y = 0;
+        let z = -420;
+        let scale = 0.84;
+        let opacity = 0;
+        let rotateY = -26;
+        let rotateZ = -2;
+
+        if (itemProgress < 0) {
+          const distanceAhead = Math.min(-itemProgress, 6);
+          x += distanceAhead * 8;
+          z -= distanceAhead * 50;
+        } else if (itemProgress <= 1) {
+          const eased =
+            itemProgress * itemProgress * (3 - 2 * itemProgress);
+          x = 120 * (1 - eased);
+          y = Math.sin(itemProgress * Math.PI) * -12;
+          z = -420 * (1 - eased);
+          scale = 0.84 + eased * 0.16;
+          opacity = eased;
+          rotateY = -26 * (1 - eased);
+          rotateZ = -2 * (1 - eased);
+        } else if (itemProgress < 2) {
+          const exitProgress = itemProgress - 1;
+          x = -26 * exitProgress;
+          y = -4 * exitProgress;
+          z = -220 * exitProgress;
+          scale = 1 - 0.12 * exitProgress;
+          opacity = 1 - 0.35 * exitProgress;
+          rotateY = 12 * exitProgress;
+          rotateZ = 2 * exitProgress;
+        } else {
+          const stackDepth = Math.min(
+            Math.floor(itemProgress) - 2,
+            6
+          );
+          x = -26 - stackDepth * 6;
+          y = -4;
+          z = -220 - stackDepth * 70;
+          scale = 0.88 - stackDepth * 0.018;
+          opacity = 0.65 * Math.pow(0.84, stackDepth);
+          rotateY = 12;
+          rotateZ = 2;
+        }
+
+        card.style.setProperty("--media-x", `${x}%`);
+        card.style.setProperty("--media-y", `${y}px`);
+        card.style.setProperty("--media-z", `${z}px`);
+        card.style.setProperty("--media-scale", String(scale));
+        card.style.setProperty("--media-opacity", String(opacity));
+        card.style.setProperty("--media-rotate-y", `${rotateY}deg`);
+        card.style.setProperty("--media-rotate-z", `${rotateZ}deg`);
+        card.style.zIndex = String(index + 1);
+      });
+
+      const viewportChanged =
+        portfolioZoomViewportWidth !== window.innerWidth ||
+        portfolioZoomViewportHeight !== window.innerHeight;
+      if (viewportChanged) {
+        portfolioStage?.classList.remove("is-zooming");
+        portfolioZoomFocus = null;
+        portfolioZoomViewportWidth = window.innerWidth;
+        portfolioZoomViewportHeight = window.innerHeight;
+      }
+
+      portfolioStage?.style.setProperty(
+        "z-index",
+        scrolledDistance > scrollDistance ? "0" : "5"
+      );
+
+      if (sectionThreeProgress <= 0) {
+        portfolioStage?.classList.remove("is-zooming");
+        portfolioZoomFocus = null;
+        portfolioMediaStage?.style.setProperty("z-index", "1");
+        return;
+      }
+
+      portfolioMediaStage?.style.setProperty("z-index", "6");
+      if (!portfolioZoomFocus && portfolioStage && portfolioMediaFinalPage) {
+        portfolioStage.classList.remove("is-zooming");
+        const stageRect = portfolioStage.getBoundingClientRect();
+        const finalPageRect = portfolioMediaFinalPage.getBoundingClientRect();
+        portfolioZoomFocus = {
+          originX:
+            finalPageRect.left + finalPageRect.width / 2 - stageRect.left,
+          originY:
+            finalPageRect.top + finalPageRect.height / 2 - stageRect.top,
+          centerX: finalPageRect.left + finalPageRect.width / 2,
+          centerY: finalPageRect.top + finalPageRect.height / 2,
+          width: finalPageRect.width,
+          height: finalPageRect.height,
+        };
+      }
+
+      if (!portfolioZoomFocus || !portfolioStage) return;
+
+      const zoomCoverScale =
+        Math.max(
+          portfolioZoomFocus.centerX / (portfolioZoomFocus.width / 2),
+          (window.innerWidth - portfolioZoomFocus.centerX) /
+            (portfolioZoomFocus.width / 2),
+          portfolioZoomFocus.centerY / (portfolioZoomFocus.height / 2),
+          (window.innerHeight - portfolioZoomFocus.centerY) /
+            (portfolioZoomFocus.height / 2)
+        ) * 1.08;
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-overlay-width",
+        `${window.innerWidth * 0.86}px`
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-overlay-scale",
+        String(1 / zoomCoverScale)
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-overlay-offset-x",
+        `${(window.innerWidth / 2 - portfolioZoomFocus.centerX) / zoomCoverScale}px`
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-overlay-offset-y",
+        `${(window.innerHeight / 2 - portfolioZoomFocus.centerY) / zoomCoverScale}px`
+      );
+      portfolioMediaFinalPage?.style.setProperty(
+        "--toolkit-exit-offset-y",
+        `${(-window.innerHeight * toolkitExitProgress) / zoomCoverScale}px`
+      );
+      const perspectiveDistance = 1200;
+      const zoomDepth = 720 * easedZoomProgress;
+      const targetZoomScale =
+        1 + (zoomCoverScale - 1) * easedZoomProgress;
+      const zoomScale =
+        targetZoomScale *
+        ((perspectiveDistance - zoomDepth) / perspectiveDistance);
+      portfolioStage.style.setProperty(
+        "--portfolio-zoom-origin-x",
+        `${portfolioZoomFocus.originX}px`
+      );
+      portfolioStage.style.setProperty(
+        "--portfolio-zoom-origin-y",
+        `${portfolioZoomFocus.originY}px`
+      );
+      portfolioStage.style.setProperty(
+        "--portfolio-zoom-depth",
+        `${zoomDepth}px`
+      );
+      portfolioStage.style.setProperty(
+        "--portfolio-zoom-scale",
+        String(zoomScale)
+      );
+      portfolioStage.style.setProperty(
+        "--portfolio-zoom-rotate-y",
+        `${Math.sin(easedZoomProgress * Math.PI) * -8}deg`
+      );
+      portfolioStage.style.setProperty(
+        "--portfolio-zoom-rotate-z",
+        `${Math.sin(easedZoomProgress * Math.PI) * -1.5}deg`
+      );
+      portfolioStage.classList.add("is-zooming");
+    }
+
+    function navigatePortfolioMedia(direction: -1 | 1) {
+      if (!portfolioMediaCards?.length) return;
+
+      const targetIndex = Math.min(
+        portfolioMediaCards.length - 1,
+        Math.max(0, activePortfolioMediaIndex + direction)
+      );
+      if (targetIndex === activePortfolioMediaIndex) return;
+
+      stopAutoplayScroll();
+      activePortfolioMediaIndex = targetIndex;
+      if (portfolioMediaCount) {
+        portfolioMediaCount.textContent = String(targetIndex + 1).padStart(
+          2,
+          "0"
+        );
+      }
+      if (portfolioMediaPreviousButton) {
+        portfolioMediaPreviousButton.disabled = targetIndex === 0;
+      }
+      if (portfolioMediaNextButton) {
+        portfolioMediaNextButton.disabled =
+          targetIndex === portfolioMediaCards.length - 1;
+      }
+
+      if (prefersReducedMotion) {
+        portfolioMediaCards.forEach((card, index) => {
+          card.classList.toggle("is-selected", index === targetIndex);
+        });
+        return;
+      }
+
+      const metrics = getPortfolioScrollMetrics();
+      if (!metrics) return;
+
+      const targetScrollY =
+        metrics.sectionTop +
+        (metrics.mediaScrollDistance * (targetIndex + 0.99)) /
+          portfolioMediaCards.length;
+      window.scrollTo({
+        top: targetScrollY,
+        behavior: "smooth",
+      });
+    }
+
+    function showPreviousPortfolioMedia() {
+      navigatePortfolioMedia(-1);
+    }
+
+    function showNextPortfolioMedia() {
+      navigatePortfolioMedia(1);
+    }
+
+    function updateSunProgress() {
+      if (!introduction) return;
+
+      const sectionTop = introduction.getBoundingClientRect().top;
+      const progress = getIntroductionProgress();
+      const currentTime = performance.now();
+      if (
+        polaroidProgress < 1 &&
+        polaroidAnimationStartTime > 0 &&
+        polaroidEntranceScrollProgress !== null &&
+        currentTime - polaroidAnimationStartTime <
+          polaroidEntranceDuration &&
+        progress >=
+          polaroidEntranceScrollProgress + sunTransitionScrollDistance
+      ) {
+        completePolaroidEntrance(
+          polaroidEntranceScrollProgress,
+          currentTime
+        );
+      }
+
+      const flagTime = currentTime / 1000;
+      const flagMotion =
+        polaroidArrivalTime > 0
+          ? Math.min(1, (currentTime - polaroidArrivalTime) / 900)
+          : 0;
+      const flagSway = Math.sin(flagTime * 1.5);
+      const flagRipple = Math.sin(flagTime * 3.2 + 0.8);
+      const flagFlutter = Math.sin(flagTime * 4.7 + 1.4);
+      const windEnvelope = Math.sin(Math.PI * polaroidProgress);
+      const windSway =
+        Math.sin(polaroidProgress * Math.PI * 4) * windEnvelope;
+      const windWave =
+        Math.sin(polaroidProgress * Math.PI * 7 + 0.6) * windEnvelope;
+      const windFlutter =
+        Math.sin(polaroidProgress * Math.PI * 6 + 0.4) * windEnvelope;
+
+      if (polaroid && !prefersReducedMotion) {
+        const distanceRemaining = 1 - polaroidProgress;
+        const polaroidX =
+          distanceRemaining * -110 +
+          windSway * 95 +
+          windWave * 30 +
+          flagMotion * (flagSway * 3 + flagRipple * 1.5);
+        const polaroidY =
+          distanceRemaining * 120 +
+          windFlutter * 16 +
+          flagMotion * flagFlutter * 4;
+
+        polaroid.style.setProperty("--polaroid-x", `${polaroidX}px`);
+        polaroid.style.setProperty("--polaroid-y", `${polaroidY}px`);
+        polaroid.style.setProperty(
+          "--polaroid-z",
+          `${distanceRemaining * -760}px`
+        );
+        polaroid.style.setProperty(
+          "--polaroid-scale",
+          String(0.22 + polaroidProgress * 0.78)
+        );
+        polaroid.style.setProperty(
+          "--polaroid-blur",
+          `${distanceRemaining * 5}px`
+        );
+      }
+
+      if (!introductionCopy || !sunrise || prefersReducedMotion) return;
+
+      const sunStartProgress =
+        polaroidArrivalScrollProgress ?? 0;
+      const sunTransitionScrollRange = Math.min(
+        sunTransitionScrollDistance,
+        Math.max(0.0001, 1 - sunStartProgress)
+      );
+      const sunProgress = Math.min(
+        1,
+        Math.max(
+          0,
+          polaroidArrivalScrollProgress === null
+            ? 0
+            : (progress - sunStartProgress) /
+                sunTransitionScrollRange
+        )
+      );
+      const approachProgress = Math.pow(sunProgress, 1.6);
+      const radius = (sunrise.offsetWidth || 260) / 2;
+      const sunCoverageScale =
+        Math.hypot(window.innerWidth / 2, window.innerHeight * 0.72) /
+        radius;
+      const maxScale = sunCoverageScale * 1.15;
+      const scale = 0.38 + (maxScale - 0.38) * approachProgress;
+      const sunCoverageProgress = Math.pow(
+        (sunCoverageScale - 0.38) / (maxScale - 0.38),
+        1 / 1.6
+      );
+      const orangeWashEndProgress =
+        sunCoverageProgress + (1 - sunCoverageProgress) * 0.55;
+      const orangeWash = Math.min(
+        1,
+        Math.max(
+          0,
+          (sunProgress - sunCoverageProgress) /
+            (orangeWashEndProgress - sunCoverageProgress)
+        )
+      );
+      const sectionTwoTransitionProgress = Math.min(
+        1,
+        Math.max(
+          0,
+          (sunProgress - orangeWashEndProgress) /
+            (1 - orangeWashEndProgress)
+        )
+      );
+      const easedSectionTwoTransitionProgress =
+        sectionTwoTransitionProgress *
+        sectionTwoTransitionProgress *
+        sectionTwoTransitionProgress *
+        (sectionTwoTransitionProgress *
+          (sectionTwoTransitionProgress * 6 - 15) +
+          10);
+      const hasEnteredPortfolio = Boolean(
+        portfolioSection &&
+          portfolioSection.getBoundingClientRect().top <= 1
+      );
+      portfolioSection?.style.setProperty(
+        "--portfolio-section-background",
+        sunProgress >= sunCoverageProgress || hasEnteredPortfolio
+          ? "#ff8b32"
+          : "#e0f2fe"
+      );
+      const sunCopyExitProgress = Math.min(
+        1,
+        Math.max(0, (sunProgress - 0.3) / 0.25)
+      );
+      const heroReturnExitProgress =
+        scrollDirection < 0 && sectionTop > 0
+          ? Math.min(1, sectionTop / Math.max(1, window.innerHeight * 0.45))
+          : 0;
+      const copyExitProgress = Math.max(
+        sunCopyExitProgress,
+        heroReturnExitProgress,
+        hasEnteredPortfolio ? 1 : 0
+      );
+      const sceneOpacity = 1 - copyExitProgress;
+      const sceneMotionProgress =
+        heroReturnExitProgress > sunCopyExitProgress ? 0 : copyExitProgress;
+      const flagBend =
+        flagMotion *
+        sceneOpacity *
+        (0.24 + 0.26 * (0.5 + 0.5 * flagRipple));
+      const paperBend = Math.max(
+        windEnvelope,
+        copyExitProgress,
+        flagBend
+      );
+      const polaroidRotateX =
+        windFlutter * 42 +
+        copyExitProgress * 16 +
+        flagMotion *
+          sceneOpacity *
+          (flagFlutter * 11 + flagRipple * 3);
+      const polaroidRotateY =
+        windSway * 54 +
+        copyExitProgress * 22 +
+        flagMotion * sceneOpacity * (flagSway * 14 + flagRipple * 4);
+      const polaroidRotateZ =
+        windFlutter * 16 +
+        copyExitProgress * 16 +
+        flagMotion * sceneOpacity * flagSway * 2.5;
+      const exitSway =
+        Math.sin(sceneMotionProgress * Math.PI * 3) *
+        Math.sin(Math.PI * sceneMotionProgress) *
+        48;
+
+      sunrise.style.setProperty("--sun-scale", String(scale));
+      sunrise.style.opacity = hasEnteredPortfolio ? "0" : "1";
+      sectionTwoTransition?.style.setProperty(
+        "--section-two-transition-opacity",
+        String(
+          hasEnteredPortfolio ? 0 : easedSectionTwoTransitionProgress
+        )
+      );
+      sectionTwoTransition?.style.setProperty(
+        "--section-two-transition-offset",
+        `${(1 - easedSectionTwoTransitionProgress) * 32}px`
+      );
+      sunrise.parentElement?.style.setProperty(
+        "--sun-wash-opacity",
+        String(orangeWash)
+      );
+      polaroid?.style.setProperty(
+        "--polaroid-opacity",
+        String(polaroidProgress * sceneOpacity)
+      );
+      polaroid?.style.setProperty(
+        "--polaroid-bend",
+        String(paperBend)
+      );
+      paperCurlMap?.setAttribute("scale", String(paperBend * 60));
+      polaroid?.style.setProperty(
+        "--polaroid-rotate-x",
+        `${polaroidRotateX}deg`
+      );
+      polaroid?.style.setProperty(
+        "--polaroid-rotate-y",
+        `${polaroidRotateY}deg`
+      );
+      polaroid?.style.setProperty(
+        "--polaroid-rotate-z",
+        `${polaroidRotateZ}deg`
+      );
+      if (polaroid) {
+        const exitVector =
+          sceneMotionProgress > 0
+            ? getSceneExitVector(polaroid)
+            : { x: 0, y: 0 };
+        polaroid.style.setProperty(
+          "--polaroid-exit-x",
+          `${exitVector.x * sceneMotionProgress + exitSway}px`
+        );
+        polaroid.style.setProperty(
+          "--polaroid-exit-y",
+          `${exitVector.y * sceneMotionProgress}px`
+        );
+      }
+      introductionClouds?.forEach((cloud) => {
+        cloud.style.opacity = String(0.9 * sceneOpacity);
+        const exitVector =
+          sceneMotionProgress > 0
+            ? getSceneExitVector(cloud)
+            : { x: 0, y: 0 };
+        cloud.style.setProperty(
+          "--cloud-exit-x",
+          `${exitVector.x * sceneMotionProgress}px`
+        );
+        cloud.style.setProperty(
+          "--cloud-exit-y",
+          `${exitVector.y * sceneMotionProgress}px`
+        );
+      });
+
+      if (copyExitProgress > 0) {
+        introductionCopy.classList.add("is-exiting");
+        introductionCopy.style.opacity = String(1 - copyExitProgress);
+        introductionCopy.style.transform =
+          heroReturnExitProgress > sunCopyExitProgress
+            ? "translateY(0)"
+            : `translate(${-48 * copyExitProgress}px, ${-16 * copyExitProgress}px)`;
+      } else {
+        introductionCopy.classList.remove("is-exiting");
+        introductionCopy.style.removeProperty("opacity");
+        introductionCopy.style.removeProperty("transform");
+      }
+    }
+
+    function scheduleSunProgress() {
+      if (sunProgressFrame || prefersReducedMotion) return;
+
+      sunProgressFrame = requestAnimationFrame(() => {
+        sunProgressFrame = 0;
+        updateSunProgress();
+      });
+    }
+
+    function schedulePolaroidAnimation() {
+      if (
+        polaroidAnimationFrame ||
+        (!polaroidAnimationStartTime && polaroidProgress < 1)
+      ) {
+        return;
+      }
+
+      polaroidAnimationFrame = requestAnimationFrame((time) => {
+        polaroidAnimationFrame = 0;
+        if (polaroidAnimationStartTime) {
+          polaroidProgress = Math.min(
+            1,
+            (time - polaroidAnimationStartTime) / polaroidEntranceDuration
+          );
+          if (polaroidProgress >= 1) {
+            polaroidAnimationStartTime = 0;
+            polaroidArrivalTime = time;
+            if (polaroidArrivalScrollProgress === null) {
+              polaroidArrivalScrollProgress = getIntroductionProgress();
+            }
+            polaroidEntranceScrollProgress = null;
+          }
+        }
+
+        scheduleSunProgress();
+        if (
+          polaroidProgress < 1 ||
+          introductionCopy?.classList.contains("is-visible")
+        ) {
+          schedulePolaroidAnimation();
+        }
+      });
+    }
+
+    function schedulePolaroidEntrance() {
+      if (
+        prefersReducedMotion ||
+        !introductionCopy ||
+        polaroidProgress >= 1 ||
+        polaroidAnimationStartTime ||
+        polaroidStartTimeout !== null
+      ) {
+        return;
+      }
+
+      polaroidStartTimeout = window.setTimeout(() => {
+        polaroidStartTimeout = null;
+        if (!introductionCopy.classList.contains("is-visible")) return;
+
+        polaroidEntranceScrollProgress = getIntroductionProgress();
+        polaroidAnimationStartTime = performance.now();
+        schedulePolaroidAnimation();
+      }, polaroidEntranceDelay);
+    }
+
+    function resetPolaroidEntrance() {
+      if (polaroidStartTimeout !== null) {
+        window.clearTimeout(polaroidStartTimeout);
+        polaroidStartTimeout = null;
+      }
+      if (polaroidAnimationFrame) {
+        cancelAnimationFrame(polaroidAnimationFrame);
+        polaroidAnimationFrame = 0;
+      }
+
+      polaroidAnimationStartTime = 0;
+      polaroidArrivalTime = 0;
+      polaroidEntranceScrollProgress = null;
+      polaroidProgress = 0;
+      scheduleSunProgress();
+    }
+
+    function handleScroll() {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY !== lastScrollY) {
+        scrollDirection = currentScrollY < lastScrollY ? -1 : 1;
+        lastScrollY = currentScrollY;
+      }
+
+      if (window.scrollY <= 1) field!.classList.remove("is-hidden");
+      if (toolkitScrollMode === "idle" && toolkitScrollStep > 0) {
+        const stops = getToolkitScrollStops();
+        if (
+          stops &&
+          (window.scrollY < stops.entryStart - window.innerHeight * 0.2 ||
+            window.scrollY > stops.exitEnd + window.innerHeight * 0.2)
+        ) {
+          toolkitScrollStep = 0;
+        }
+      }
+      updatePortfolioProgress();
+      scheduleSunProgress();
+    }
+
+    function getToolkitScrollStops() {
+      const metrics = getPortfolioScrollMetrics();
+      if (!metrics) return null;
+      const viewportHeight = window.innerHeight;
+      const { sectionTop, scrollDistance, animationScrollDistance } = metrics;
+      const gridStart =
+        sectionTop + animationScrollDistance + viewportHeight * 2;
+      const getGridRampPosition = (progress: number) =>
+        gridStart + viewportHeight * 1.6 * progress;
+      const entryStart = sectionTop + animationScrollDistance;
+      const toolsPage = getGridRampPosition(0.27);
+      const toolsClosed = getGridRampPosition(0.63);
+      const skillsPage = getGridRampPosition(0.98);
+      const exitEnd = Math.min(
+        document.documentElement.scrollHeight - viewportHeight,
+        sectionTop + scrollDistance + viewportHeight * 0.55
+      );
+
+      return { entryStart, toolsPage, toolsClosed, skillsPage, exitEnd };
+    }
+
+    function getAutoplayScrollStops() {
+      const stops: { top: number; pauseMs: number }[] = [];
+      const viewportHeight = window.innerHeight;
+      const getElementTop = (element: HTMLElement) =>
+        window.scrollY + element.getBoundingClientRect().top;
+
+      if (introduction) {
+        const introScrollDistance = Math.max(
+          0,
+          introduction.offsetHeight - viewportHeight
+        );
+        stops.push({
+          top: getElementTop(introduction) + introScrollDistance * 0.1,
+          pauseMs: 5000,
+        });
+      }
+
+      const metrics = getPortfolioScrollMetrics();
+      if (metrics && portfolioMediaCards?.length) {
+        portfolioMediaCards.forEach((_, index) => {
+          stops.push({
+            top:
+              metrics.sectionTop +
+              (metrics.mediaScrollDistance * (index + 0.99)) /
+                portfolioMediaCards.length,
+            pauseMs: 4500,
+          });
+        });
+
+        const toolkitStops = getToolkitScrollStops();
+        if (toolkitStops) {
+          stops.push(
+            { top: toolkitStops.toolsPage, pauseMs: 5500 },
+            { top: toolkitStops.skillsPage, pauseMs: 5500 }
+          );
+        }
+      }
+
+      ["#achievement", "#contact"].forEach((selector) => {
+        const section =
+          pageRoot?.querySelector<HTMLElement>(selector);
+        if (section) {
+          stops.push({
+            top: getElementTop(section),
+            pauseMs: 5000,
+          });
+        }
+      });
+
+      stops.push({
+        top: Math.max(
+          0,
+          document.documentElement.scrollHeight - viewportHeight
+        ),
+        pauseMs: 5000,
+      });
+
+      return stops.sort((first, second) => first.top - second.top);
+    }
+
+    function animateToolkitScrollTo(
+      targetY: number,
+      completedStep: number
+    ) {
+      if (toolkitScrollAnimationFrame) {
+        cancelAnimationFrame(toolkitScrollAnimationFrame);
+      }
+
+      const startY = window.scrollY;
+      const distance = targetY - startY;
+      if (Math.abs(distance) < 1) {
+        toolkitScrollStep = completedStep;
+        toolkitScrollMode = "idle";
+        toolkitScrollAnimationFrame = 0;
+        return;
+      }
+
+      toolkitScrollMode = "transitioning";
+      const duration = Math.min(
+        2800,
+        Math.max(1800, (Math.abs(distance) / window.innerHeight) * 650)
+      );
+      const startedAt = performance.now();
+
+      function step(time: number) {
+        const progress = Math.min(1, (time - startedAt) / duration);
+        const easedProgress =
+          progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        window.scrollTo({
+          top: startY + distance * easedProgress,
+          behavior: "instant",
+        });
+
+        if (progress < 1) {
+          toolkitScrollAnimationFrame = requestAnimationFrame(step);
+        } else {
+          window.scrollTo({ top: targetY, behavior: "instant" });
+          toolkitScrollAnimationFrame = 0;
+          toolkitScrollStep = completedStep;
+          toolkitScrollMode = "idle";
+        }
+      }
+
+      toolkitScrollAnimationFrame = requestAnimationFrame(step);
+    }
+
+    function scrollToSkills() {
+      const stops = getToolkitScrollStops();
+      if (!stops) return;
+
+      stopAutoplayScroll();
+      toolkitScrollStep = 0;
+      animateToolkitScrollTo(stops.entryStart, 0);
+      window.history.replaceState(null, "", "#skill");
+    }
+
+    function handleToolkitScrollIntent(
+      direction: number,
+      preventDefault: () => void
+    ) {
+      if (prefersReducedMotion || direction === 0) return false;
+
+      if (toolkitScrollMode === "transitioning") {
+        preventDefault();
+        return true;
+      }
+
+      const stops = getToolkitScrollStops();
+      if (!stops) return false;
+
+      if (toolkitScrollStep === 0) {
+        const currentY = window.scrollY;
+        const entryStartWithBuffer =
+          stops.entryStart - window.innerHeight * 0.15;
+        if (
+          direction > 0 &&
+          currentY >= entryStartWithBuffer &&
+          currentY < stops.toolsPage
+        ) {
+          preventDefault();
+          animateToolkitScrollTo(stops.toolsPage, 1);
+          return true;
+        }
+        return false;
+      }
+
+      const nextStep = toolkitScrollStep + (direction > 0 ? 1 : -1);
+      if (nextStep < 0 || nextStep > 4) return false;
+
+      const stepTargets = [
+        stops.entryStart,
+        stops.toolsPage,
+        stops.toolsClosed,
+        stops.skillsPage,
+        stops.exitEnd,
+      ];
+      if (nextStep === toolkitScrollStep) return false;
+
+      if (toolkitScrollStep === 4 && direction > 0) return false;
+
+      if (toolkitScrollStep > 0) {
+        preventDefault();
+        animateToolkitScrollTo(stepTargets[nextStep], nextStep);
+        return true;
+      }
+      return false;
+    }
+
+    function handleToolkitWheel(event: WheelEvent) {
+      handleToolkitScrollIntent(event.deltaY, () => event.preventDefault());
+    }
+
+    function handleToolkitTouchStart(event: TouchEvent) {
+      toolkitTouchStartY = event.touches[0]?.clientY ?? null;
+    }
+
+    function handleToolkitTouchMove(event: TouchEvent) {
+      if (toolkitTouchStartY === null) return;
+
+      const currentY = event.touches[0]?.clientY;
+      if (currentY === undefined) return;
+      if (
+        toolkitScrollMode === "transitioning"
+      ) {
+        toolkitTouchStartY = currentY;
+        event.preventDefault();
+        return;
+      }
+
+      const movement = toolkitTouchStartY - currentY;
+      if (Math.abs(movement) < 35) return;
+
+      const handled = handleToolkitScrollIntent(movement, () =>
+        event.preventDefault()
+      );
+      toolkitTouchStartY = handled ? currentY : null;
+    }
+
+    function handleToolkitTouchEnd() {
+      toolkitTouchStartY = null;
+    }
+
+    function handleToolkitKeydown(event: KeyboardEvent) {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.matches("input, textarea, select, button, a"))
+      ) {
+        return;
+      }
+
+      const direction =
+        event.key === "ArrowDown" ||
+        event.key === "PageDown" ||
+        event.key === " "
+          ? 1
+          : event.key === "ArrowUp" || event.key === "PageUp"
+            ? -1
+            : 0;
+      handleToolkitScrollIntent(direction, () => event.preventDefault());
+    }
+
+    function stopAutoplayScroll() {
+      if (!isAutoplayScrollRunning) return;
+
+      isAutoplayScrollRunning = false;
+      if (autoplayScrollAnimationFrame) {
+        cancelAnimationFrame(autoplayScrollAnimationFrame);
+        autoplayScrollAnimationFrame = 0;
+      }
+      if (autoplayPauseTimeout !== null) {
+        window.clearTimeout(autoplayPauseTimeout);
+        autoplayPauseTimeout = null;
+      }
+    }
+
+    function startAutoplayScroll(event: MouseEvent) {
+      event.preventDefault();
+      stopAutoplayScroll();
+
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const stops = getAutoplayScrollStops()
+        .map((stop) => ({
+          ...stop,
+          top: Math.min(maxScrollY, Math.max(0, stop.top)),
+        }))
+        .filter((stop) => stop.top > window.scrollY + 1);
+      if (stops.length === 0) return;
+
+      isAutoplayScrollRunning = true;
+      let stopIndex = 0;
+
+      function moveToNextStop() {
+        if (!isAutoplayScrollRunning) return;
+        if (stopIndex >= stops.length) {
+          stopAutoplayScroll();
+          return;
+        }
+
+        const currentStop = stops[stopIndex];
+        const startY = window.scrollY;
+        const distance = currentStop.top - startY;
+
+        function holdAtStop() {
+          stopIndex += 1;
+          autoplayPauseTimeout = window.setTimeout(() => {
+            autoplayPauseTimeout = null;
+            moveToNextStop();
+          }, currentStop.pauseMs);
+        }
+
+        if (prefersReducedMotion || Math.abs(distance) < 1) {
+          window.scrollTo({ top: currentStop.top, behavior: "instant" });
+          holdAtStop();
+          return;
+        }
+
+        const duration = Math.max(500, (Math.abs(distance) / 260) * 1000);
+        const startedAt = performance.now();
+
+        function step(now: number) {
+          if (!isAutoplayScrollRunning) return;
+
+          const progress = Math.min(1, (now - startedAt) / duration);
+          const easedProgress =
+            progress < 0.5
+              ? 4 * progress * progress * progress
+              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+          window.scrollTo({
+            top: startY + distance * easedProgress,
+            behavior: "instant",
+          });
+
+          if (progress < 1) {
+            autoplayScrollAnimationFrame = requestAnimationFrame(step);
+          } else {
+            window.scrollTo({ top: currentStop.top, behavior: "instant" });
+            autoplayScrollAnimationFrame = 0;
+            holdAtStop();
+          }
+        }
+
+        autoplayScrollAnimationFrame = requestAnimationFrame(step);
+      }
+
+      moveToNextStop();
+    }
+
+    function hideOrbsForIntroduction() {
+      field!.classList.add("is-hidden");
+    }
+
+    for (let i = 0; i < count; i++) {
+      const baseRadius = (20 + Math.random() * 38) * 2;
+      const radius = baseRadius * getOrbScale();
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.18 + Math.random() * 0.22;
+
+      const orb: Orb = {
+        x: Math.random() * Math.max(1, width - radius * 2),
+        y: Math.random() * Math.max(1, height - radius * 2),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        baseRadius,
+        radius,
+        color: colors[i % colors.length],
+      };
+
+      orbs.push(orb);
+
+      const element = document.createElement("div");
+      element.className = "glass-orb";
+      element.setAttribute("aria-hidden", "true");
+      element.style.width = `${radius * 2}px`;
+      element.style.height = `${radius * 2}px`;
+      element.style.setProperty("--orb-color", orb.color);
+      element.style.transform =
+        `translate3d(${orb.x}px, ${orb.y}px, 0)`;
+
+      field.appendChild(element);
+      elements.push(element);
+    }
+
+    function resize() {
+      width = field!.clientWidth;
+      height = field!.clientHeight;
+      sceneExitVectors.clear();
+      polaroid?.style.removeProperty("--polaroid-exit-x");
+      polaroid?.style.removeProperty("--polaroid-exit-y");
+      introductionClouds?.forEach((cloud) => {
+        cloud.style.removeProperty("--cloud-exit-x");
+        cloud.style.removeProperty("--cloud-exit-y");
+      });
+      updateSunProgress();
+
+      orbs.forEach((orb, index) => {
+        orb.radius = orb.baseRadius * getOrbScale();
+        elements[index].style.width = `${orb.radius * 2}px`;
+        elements[index].style.height = `${orb.radius * 2}px`;
+
+        const maxX = Math.max(0, width - orb.radius * 2);
+        const maxY = Math.max(0, height - orb.radius * 2);
+
+        orb.x = Math.min(Math.max(0, orb.x), maxX);
+        orb.y = Math.min(Math.max(0, orb.y), maxY);
+      });
+    }
+
+    function movePointer(event: PointerEvent) {
+      const rect = hero!.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+    }
+
+    function clearPointer() {
+      pointer.x = -1000;
+      pointer.y = -1000;
+    }
+
+    function setRandomHoverColor(event: Event) {
+      if (!(event.currentTarget instanceof HTMLElement)) return;
+
+      const color =
+        hoverColors[Math.floor(Math.random() * hoverColors.length)];
+
+      event.currentTarget.style.setProperty("--hover-color", color);
+    }
+
+    function clearHoverColor(event: Event) {
+      if (!(event.currentTarget instanceof HTMLElement)) return;
+
+      event.currentTarget.style.removeProperty("--hover-color");
+    }
+
+    hero.addEventListener("pointermove", movePointer);
+    hero.addEventListener("pointerleave", clearPointer);
+    window.addEventListener("resize", resize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("wheel", stopAutoplayScroll, { passive: true });
+    window.addEventListener("wheel", handleToolkitWheel, { passive: false });
+    window.addEventListener("touchstart", stopAutoplayScroll, { passive: true });
+    window.addEventListener("touchstart", handleToolkitTouchStart, {
+      passive: true,
+    });
+    window.addEventListener("touchmove", handleToolkitTouchMove, {
+      passive: false,
+    });
+    window.addEventListener("touchend", handleToolkitTouchEnd, {
+      passive: true,
+    });
+    window.addEventListener("pointerdown", stopAutoplayScroll);
+    window.addEventListener("keydown", stopAutoplayScroll);
+    window.addEventListener("keydown", handleToolkitKeydown);
+    exploreWorkLink?.addEventListener("click", startAutoplayScroll);
+    portfolioMediaPreviousButton?.addEventListener(
+      "click",
+      showPreviousPortfolioMedia
+    );
+    portfolioMediaNextButton?.addEventListener(
+      "click",
+      showNextPortfolioMedia
+    );
+    skillNavigationRef.current = scrollToSkills;
+    introductionLinks.forEach((link) => {
+      link.addEventListener("click", hideOrbsForIntroduction);
+    });
+    navItems.forEach((item) => {
+      item.addEventListener("pointerenter", setRandomHoverColor);
+      item.addEventListener("pointerdown", setRandomHoverColor);
+      item.addEventListener("pointerleave", clearHoverColor);
+      item.addEventListener("focus", setRandomHoverColor);
+      item.addEventListener("blur", clearHoverColor);
+    });
+    updatePortfolioProgress();
+    updateSunProgress();
+    if (window.location.hash === "#skill") scrollToSkills();
+
+    function render(time: number) {
+      if (!isRunning) return;
+
+      const delta = lastTime
+        ? Math.min((time - lastTime) / 16.67, 2)
+        : 1;
+
+      lastTime = time;
+
+      orbs.forEach((orb) => {
+        const centerX = orb.x + orb.radius;
+        const centerY = orb.y + orb.radius;
+
+        const dx = centerX - pointer.x;
+        const dy = centerY - pointer.y;
+        const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+        const range = orb.radius + 125;
+
+        if (distance < range) {
+          const force = (range - distance) / range;
+          const push = force * 0.75 * delta;
+
+          orb.vx += (dx / distance) * push;
+          orb.vy += (dy / distance) * push;
+        }
+
+        orb.vx *= Math.pow(0.999, delta);
+        orb.vy *= Math.pow(0.999, delta);
+
+        const speed = Math.sqrt(
+          orb.vx * orb.vx + orb.vy * orb.vy
+        );
+
+        const minSpeed = 0.16;
+        const maxSpeed = 2.05;
+
+        if (speed < minSpeed) {
+          const angle = Math.atan2(orb.vy, orb.vx);
+          orb.vx = Math.cos(angle) * minSpeed;
+          orb.vy = Math.sin(angle) * minSpeed;
+        } else if (speed > maxSpeed) {
+          orb.vx = (orb.vx / speed) * maxSpeed;
+          orb.vy = (orb.vy / speed) * maxSpeed;
+        }
+
+        orb.x += orb.vx * delta;
+        orb.y += orb.vy * delta;
+
+        const maxX = Math.max(0, width - orb.radius * 2);
+        const maxY = Math.max(0, height - orb.radius * 2);
+
+        if (orb.x <= 0) {
+          orb.x = 0;
+          orb.vx = Math.abs(orb.vx);
+        } else if (orb.x >= maxX) {
+          orb.x = maxX;
+          orb.vx = -Math.abs(orb.vx);
+        }
+
+        if (orb.y <= 0) {
+          orb.y = 0;
+          orb.vy = Math.abs(orb.vy);
+        } else if (orb.y >= maxY) {
+          orb.y = maxY;
+          orb.vy = -Math.abs(orb.vy);
+        }
+      });
+
+      for (let i = 0; i < orbs.length; i++) {
+        const orb = orbs[i];
+
+        for (let j = i + 1; j < orbs.length; j++) {
+          const other = orbs[j];
+
+          const dx =
+            other.x + other.radius - (orb.x + orb.radius);
+
+          const dy =
+            other.y + other.radius - (orb.y + orb.radius);
+
+          const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+
+          const collisionDistance =
+            (orb.radius + other.radius) * 0.65;
+
+          if (distance >= collisionDistance) continue;
+
+          const normalX = dx / distance;
+          const normalY = dy / distance;
+          const overlap = collisionDistance - distance;
+
+          orb.x -= normalX * overlap * 0.5;
+          orb.y -= normalY * overlap * 0.5;
+
+          other.x += normalX * overlap * 0.5;
+          other.y += normalY * overlap * 0.5;
+
+          const relativeVelocity =
+            (other.vx - orb.vx) * normalX +
+            (other.vy - orb.vy) * normalY;
+
+          if (relativeVelocity < 0) {
+            orb.vx += relativeVelocity * normalX;
+            orb.vy += relativeVelocity * normalY;
+
+            other.vx -= relativeVelocity * normalX;
+            other.vy -= relativeVelocity * normalY;
+          }
+        }
+      }
+
+      orbs.forEach((orb, i) => {
+        elements[i].style.transform =
+          `translate3d(${orb.x}px, ${orb.y}px, 0)`;
+      });
+
+      animationId = requestAnimationFrame(render);
+    }
+
+    animationId = requestAnimationFrame(render);
+
+    return () => {
+      isRunning = false;
+      cancelAnimationFrame(animationId);
+      if (sunProgressFrame) cancelAnimationFrame(sunProgressFrame);
+      if (polaroidAnimationFrame) {
+        cancelAnimationFrame(polaroidAnimationFrame);
+      }
+      if (toolkitScrollAnimationFrame) {
+        cancelAnimationFrame(toolkitScrollAnimationFrame);
+      }
+      if (polaroidStartTimeout !== null) {
+        window.clearTimeout(polaroidStartTimeout);
+      }
+
+      hero.removeEventListener("pointermove", movePointer);
+      hero.removeEventListener("pointerleave", clearPointer);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", stopAutoplayScroll);
+      window.removeEventListener("wheel", handleToolkitWheel);
+      window.removeEventListener("touchstart", stopAutoplayScroll);
+      window.removeEventListener("touchstart", handleToolkitTouchStart);
+      window.removeEventListener("touchmove", handleToolkitTouchMove);
+      window.removeEventListener("touchend", handleToolkitTouchEnd);
+      window.removeEventListener("pointerdown", stopAutoplayScroll);
+      window.removeEventListener("keydown", stopAutoplayScroll);
+      window.removeEventListener("keydown", handleToolkitKeydown);
+      exploreWorkLink?.removeEventListener("click", startAutoplayScroll);
+      portfolioMediaPreviousButton?.removeEventListener(
+        "click",
+        showPreviousPortfolioMedia
+      );
+      portfolioMediaNextButton?.removeEventListener(
+        "click",
+        showNextPortfolioMedia
+      );
+      skillNavigationRef.current = null;
+      stopAutoplayScroll();
+      heroObserver?.disconnect();
+      introductionObserver?.disconnect();
+
+      introductionLinks.forEach((link) => {
+        link.removeEventListener("click", hideOrbsForIntroduction);
+      });
+
+      navItems.forEach((item) => {
+        item.removeEventListener("pointerenter", setRandomHoverColor);
+        item.removeEventListener("pointerdown", setRandomHoverColor);
+        item.removeEventListener("pointerleave", clearHoverColor);
+        item.removeEventListener("focus", setRandomHoverColor);
+        item.removeEventListener("blur", clearHoverColor);
+      });
+
+      elements.forEach((element) => element.remove());
+    };
+  }, []);
+
+  return (
+    <main>
+      <a className="back-home-button" href="#home" aria-label="Back home">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m3.75 10.5 8.25-6.75 8.25 6.75" />
+          <path d="M5.75 9.25v10h12.5v-10M9.5 19.25v-6h5v6" />
+        </svg>
+      </a>
+
+      <section className="hero" id="home">
+        <div className="hero-glow" aria-hidden="true" />
+
+        <div
+          className="orb-field"
+          ref={fieldRef}
+          aria-hidden="true"
+        />
+
+        <header className="navbar">
+          <a
+            className="brand"
+            href="#home"
+            aria-label="Rafi Fernanda, home"
+          >
+            <span className="brand-mark">
+              R<span>.</span>
+            </span>
+            <span>Rafi Fernanda</span>
+          </a>
+
+          <nav className="nav-links" aria-label="Main navigation">
+            <a href="#about">About</a>
+            <a href="#portfolio">Portofolio</a>
+            <a
+              href="#skill"
+              onClick={(event) => {
+                event.preventDefault();
+                skillNavigationRef.current?.();
+              }}
+            >
+              Skill &amp; Tool
+            </a>
+            <a href="#achievement">Achievement</a>
+          </nav>
+
+          <a className="nav-contact" href="#contact">
+            Let&apos;s talk <span>↗</span>
+          </a>
+        </header>
+
+        <div className="hero-content">
+          <div className="availability">
+            <span className="status-dot" />
+            AVAILABLE FOR OPPORTUNITIES
+          </div>
+
+          <p className="eyebrow">
+            CREATIVE ENTREPRENEUR · DIGITAL EXPLORER
+          </p>
+
+          <h1>
+            Turning ideas
+            <br />
+            into <span className="gradient-text">experiences.</span>
+          </h1>
+
+          <p className="hero-description">
+            I create digital experiences that blend thoughtful
+            design, creative technology, and a little bit of magic.
+          </p>
+
+          <div className="hero-actions">
+            <a className="button-primary" href="#portfolio">
+              Auto Explore Site <span>↗</span>
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+      <section className="content-section introduction-section" id="about">
+        <div className="introduction-cloud-stage" aria-hidden="true">
+          <div className="introduction-cloud introduction-cloud-left" />
+          <div className="introduction-cloud introduction-cloud-right" />
+        </div>
+        <svg
+          className="paper-filter-definitions"
+          width="0"
+          height="0"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <filter
+              id="polaroid-page-curl"
+              x="-25%"
+              y="-25%"
+              width="150%"
+              height="150%"
+            >
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.008 0.006"
+                numOctaves="1"
+                seed="3"
+                result="paperWaves"
+              />
+              <feDisplacementMap
+                id="polaroid-page-curl-map"
+                in="SourceGraphic"
+                in2="paperWaves"
+                scale="0"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
+        <div className="sunrise-stage" aria-hidden="true">
+          <div className="sunrise-sun" />
+          <div className="section-two-transition">
+          </div>
+        </div>
+        <div className="polaroid-gallery">
+          <figure className="polaroid polaroid-portrait">
+            <div
+              className="polaroid-photo"
+              role="img"
+              aria-label="Foto Rafi Fernanda"
+            />
+            <figcaption>Rafi Fernanda</figcaption>
+          </figure>
+        </div>
+        <div className="introduction-copy">
+          <p className="section-kicker">01 / INTRODUCTION</p>
+          <h2>
+            A little about me<span>.</span>
+          </h2>
+          <p>
+            I am a Visual Communication Design graduate from Telkom University
+            with a GPA of 3.63 and over four years of experience in management,
+            graphic design, and manufacturing. I combine creativity, business
+            insight, and problem-solving skills to deliver effective solutions.
+            I am passionate about continuous learning, innovation, and creating
+            meaningful work.
+          </p>
+        </div>
+      </section>
+
+      <section className="content-section portfolio-section" id="portfolio">
+        <div className="portfolio-stage">
+          <div className="portfolio-copy">
+            <p className="section-kicker">02 / SELECTED WORK</p>
+            <h2>
+              Things I&apos;ve made<span>.</span>
+            </h2>
+            <p>
+              A collection of my work, showcasing my creativity, skills, and
+              experience across various projects.
+            </p>
+          </div>
+          <div className="portfolio-media-stage">
+            <div
+              className="portfolio-media-navigation"
+              role="group"
+              aria-label="Portfolio media navigation"
+            >
+              <button
+                className="portfolio-media-control portfolio-media-previous"
+                type="button"
+                aria-label="Previous media"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m14.5 5-7 7 7 7" />
+                </svg>
+              </button>
+              <div
+                className="portfolio-media-counter"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                <span className="portfolio-media-count">01</span>
+                <span> / 10</span>
+              </div>
+              <button
+                className="portfolio-media-control portfolio-media-next"
+                type="button"
+                aria-label="Next media"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9.5 5 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            {Array.from({ length: 10 }, (_, index) => {
+              const number = String(index + 1).padStart(2, "0");
+              const isVideo = index % 2 === 1 && index !== 1;
+              const isFinalMedia = index === 9;
+              const type = isVideo ? "video" : "photo";
+              const mediaCategory =
+                index === 0
+                  ? "Photography"
+                  : index === 1
+                    ? "Landscape Photography"
+                    : index === 2
+                      ? "Product Photography"
+                      : isVideo
+                        ? "VIDEO"
+                        : "PHOTO";
+
+              return (
+                <article
+                  className={`portfolio-media-card is-${type}${isFinalMedia ? " is-final" : ""}${index === 0 ? " is-selected" : ""}`}
+                  key={number}
+                  aria-label={
+                    isFinalMedia
+                      ? "Navy transition page"
+                      : index < 3
+                        ? `${mediaCategory} project ${number}`
+                        : `${type} template ${number}`
+                  }
+                >
+                  {isFinalMedia ? (
+                    <>
+                      <div className="portfolio-media-final-page">
+                        <section
+                          className="portfolio-media-final-content"
+                          id="skill"
+                          aria-labelledby="skill-heading"
+                        >
+                          <p className="section-kicker">03 / TOOLKIT</p>
+                          <h2 id="skill-heading">
+                            Skills &amp; tools<span>.</span>
+                          </h2>
+                          <p>
+                            These are the skills and tools I use most frequently. I’m also
+                            familiar with many others that I use less often.
+                          </p>
+                        </section>
+                        <section
+                          className="portfolio-skills-grid"
+                          aria-label="Skills and tools"
+                          aria-hidden="true"
+                        >
+                          <ul>
+                            {toolkitSkills.map((skill, index) => (
+                              <li
+                                className={`portfolio-skill-item${skill.isAdobe ? " is-adobe" : ""}${index >= 12 ? " is-new-tool" : ""}${index % 12 < 6 ? " is-left" : ""}`}
+                                key={skill.name}
+                                aria-hidden={index >= 12 ? true : undefined}
+                                style={{ gridRow: String(skill.row) }}
+                              >
+                                <span
+                                  className={`portfolio-skill-icon is-${skill.icon}`}
+                                  aria-hidden="true"
+                                >
+                                  {skill.icon === "capcut" ||
+                                  skill.icon === "canva" ||
+                                  skill.icon === "digital-marketing" ||
+                                  skill.icon === "ecommerce-management" ||
+                                  skill.icon === "business-managing" ||
+                                  skill.icon === "english-proficiency" ||
+                                  skill.icon === "graphic-design" ||
+                                  skill.icon === "technical-drawing" ||
+                                  skill.icon === "jewelcad" ||
+                                  skill.icon === "microsoft-office" ||
+                                  skill.icon === "social-media-managing" ||
+                                  skill.icon === "illustrating" ||
+                                  skill.icon === "vscode" ? null : skill.icon === "ai-generative" ? (
+                                    <svg viewBox="0 0 64 64">
+                                      <path d="M32 6 37.5 24.5 56 30l-18.5 5.5L32 54l-5.5-18.5L8 30l18.5-5.5L32 6Z" />
+                                      <path d="m13 5 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" />
+                                      <path d="m51 40 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" />
+                                    </svg>
+                                  ) : skill.icon === "photography" ? (
+                                    <svg viewBox="0 0 64 64">
+                                      <path
+                                        d="M12 20h10l4-6h12l4 6h10a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4Z"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeLinejoin="round"
+                                        strokeWidth="3"
+                                      />
+                                      <circle
+                                        cx="32"
+                                        cy="36"
+                                        r="10"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                      />
+                                      <circle cx="48" cy="26" r="2" fill="currentColor" />
+                                    </svg>
+                                  ) : skill.icon === "videography" ? (
+                                    <svg viewBox="0 0 64 64">
+                                      <path
+                                        d="M10 18h25a4 4 0 0 1 4 4v4l15-8v28l-15-8v4a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4Z"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeLinejoin="round"
+                                        strokeWidth="3"
+                                      />
+                                    </svg>
+                                  ) : skill.icon === "multimedia" ? (
+                                    <svg viewBox="0 0 64 64">
+                                      <circle
+                                        cx="15"
+                                        cy="17"
+                                        r="8"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                      />
+                                      <circle
+                                        cx="15"
+                                        cy="47"
+                                        r="8"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                      />
+                                      <path
+                                        d="m22 22 30 30M22 42l30-30"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeLinecap="round"
+                                        strokeWidth="3"
+                                      />
+                                    </svg>
+                                  ) : skill.icon === "jewelry-manufacturing" ? (
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth="2"
+                                    >
+                                      <path
+                                        d="M10.5 3 8 9l4 13 4-13-2.5-6"
+                                      />
+                                      <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" />
+                                      <path
+                                        d="M2 9h20"
+                                      />
+                                    </svg>
+                                  ) : (
+                                    <span>{skill.mark}</span>
+                                  )}
+                                </span>
+                                <span className="portfolio-skill-name">
+                                  {skill.name}
+                                </span>
+                                <span
+                                  className="portfolio-skill-rating"
+                                  role="img"
+                                  aria-label={`${skill.rating} out of 5 stars`}
+                                >
+                                  {Array.from({ length: 5 }, (_, starIndex) => (
+                                    <span
+                                      className={
+                                        starIndex < skill.rating
+                                          ? "is-filled"
+                                          : undefined
+                                      }
+                                      key={starIndex}
+                                    >
+                                      ★
+                                    </span>
+                                  ))}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      </div>
+                      <div className="portfolio-media-caption">
+                        <a
+                          href={`/projects/${number}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          See more
+                        </a>
+                        <span>{isVideo ? "VIDEO" : "PHOTO"}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {index < 3 ? (
+                        <div className="portfolio-media-photo">
+                          <Image
+                            src={
+                              index === 0
+                                ? "/portfolio-project-01.jpg"
+                                : index === 1
+                                  ? "/portfolio-project-02.jpg"
+                                  : "/portfolio-project-03.jpg"
+                            }
+                            alt={
+                              index === 0
+                                ? "Perahu dan pantulan bendera merah putih di tepi pantai."
+                                : index === 1
+                                  ? "Pembangunan proyek konstruksi dengan alat berat dan struktur baja."
+                                  : "Cincin pria minimalis perak dalam foto produk."
+                            }
+                            width={768}
+                            height={index === 0 ? 1024 : 768}
+                            sizes="(max-width: 650px) 90vw, 600px"
+                          />
+                        </div>
+                      ) : (
+                        <div className="portfolio-media-placeholder" />
+                      )}
+                      <div className="portfolio-media-caption">
+                        <a
+                          href={`/projects/${number}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          See more
+                        </a>
+                        <span>{mediaCategory}</span>
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <div className="portfolio-toolkit-title-overlay" aria-hidden="true">
+        <p className="section-kicker">03 / TOOLKIT</p>
+        <h2>
+          Skills &amp; tools<span>.</span>
+        </h2>
+        <p>
+          These are the skills and tools I use most frequently. I’m also familiar
+          with many others that I use less often.
+        </p>
+      </div>
+
+      <section className="content-section" id="achievement">
+        <p className="section-kicker">04 / MILESTONES</p>
+        <h2>
+          Achievements<span>.</span>
+        </h2>
+        <p>
+          Tempat untuk menampilkan pencapaian dan sertifikatmu.
+        </p>
+      </section>
+
+      <section className="content-section" id="contact">
+        <p className="section-kicker">05 / SAY HELLO</p>
+        <h2>
+          Let&apos;s create something<span>.</span>
+        </h2>
+        <p>
+          Tambahkan email atau kontak profesionalmu di bagian ini.
+        </p>
+
+        <a
+          className="button-primary contact-button"
+          href="mailto:hello@example.com"
+        >
+          Get in touch <span>↗</span>
+        </a>
+      </section>
+
+      <footer className="site-footer">
+        <a className="brand" href="#home">
+          R<span className="footer-dot">.</span> Rafi Fernanda
+        </a>
+
+        <span>Designed with curiosity © 2026</span>
+      </footer>
+    </main>
+  );
+}
