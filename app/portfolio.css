@@ -1395,50 +1395,10 @@ a:focus-visible {
   color: #191919;
 }
 
-.portfolio-media-navigation {
+.portfolio-media-status {
   position: absolute;
   right: 0;
   bottom: -58px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.portfolio-media-control {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid rgba(38, 33, 30, 0.18);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.72);
-  color: #26211e;
-  cursor: pointer;
-  transition:
-    background 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
-}
-
-.portfolio-media-control svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.portfolio-media-control:not(:disabled):hover {
-  transform: translateY(-2px);
-  background: #26211e;
-  color: #fff;
-}
-
-.portfolio-media-control:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
 }
 
 .portfolio-media-counter {
@@ -2058,14 +2018,8 @@ a:focus-visible {
     aspect-ratio: 4 / 3;
   }
 
-  .portfolio-media-navigation {
+  .portfolio-media-status {
     bottom: -46px;
-    gap: 8px;
-  }
-
-  .portfolio-media-control {
-    width: 32px;
-    height: 32px;
   }
 
   .content-section h2 {

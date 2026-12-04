@@ -125,14 +125,6 @@ export default function Home() {
       portfolioSection?.querySelectorAll<HTMLElement>(".portfolio-media-card");
     const portfolioMediaCount =
       portfolioSection?.querySelector<HTMLElement>(".portfolio-media-count");
-    const portfolioMediaPreviousButton =
-      portfolioSection?.querySelector<HTMLButtonElement>(
-        ".portfolio-media-previous"
-      );
-    const portfolioMediaNextButton =
-      portfolioSection?.querySelector<HTMLButtonElement>(
-        ".portfolio-media-next"
-      );
     const portfolioMediaStage =
       portfolioSection?.querySelector<HTMLElement>(".portfolio-media-stage");
     const portfolioMediaFinalPage =
@@ -203,8 +195,6 @@ export default function Home() {
     let toolkitScrollStep = 0;
     let toolkitScrollAnimationFrame = 0;
     let toolkitTouchStartY: number | null = null;
-    let activePortfolioMediaIndex = 0;
-
     if (!prefersReducedMotion && "IntersectionObserver" in window) {
       heroObserver = new IntersectionObserver(
         (entries) => {
@@ -578,15 +568,6 @@ export default function Home() {
           "0"
         );
       }
-      activePortfolioMediaIndex = activeIndex;
-      if (portfolioMediaPreviousButton) {
-        portfolioMediaPreviousButton.disabled = activeIndex === 0;
-      }
-      if (portfolioMediaNextButton) {
-        portfolioMediaNextButton.disabled =
-          activeIndex === portfolioMediaCards.length - 1;
-      }
-
       portfolioMediaCards.forEach((card, index) => {
         const itemProgress = sequenceProgress - index;
         let x = 120;
@@ -746,59 +727,6 @@ export default function Home() {
         `${Math.sin(easedZoomProgress * Math.PI) * -1.5}deg`
       );
       portfolioStage.classList.add("is-zooming");
-    }
-
-    function navigatePortfolioMedia(direction: -1 | 1) {
-      if (!portfolioMediaCards?.length) return;
-
-      const targetIndex = Math.min(
-        portfolioMediaCards.length - 1,
-        Math.max(0, activePortfolioMediaIndex + direction)
-      );
-      if (targetIndex === activePortfolioMediaIndex) return;
-
-      stopAutoplayScroll();
-      activePortfolioMediaIndex = targetIndex;
-      if (portfolioMediaCount) {
-        portfolioMediaCount.textContent = String(targetIndex + 1).padStart(
-          2,
-          "0"
-        );
-      }
-      if (portfolioMediaPreviousButton) {
-        portfolioMediaPreviousButton.disabled = targetIndex === 0;
-      }
-      if (portfolioMediaNextButton) {
-        portfolioMediaNextButton.disabled =
-          targetIndex === portfolioMediaCards.length - 1;
-      }
-
-      if (prefersReducedMotion) {
-        portfolioMediaCards.forEach((card, index) => {
-          card.classList.toggle("is-selected", index === targetIndex);
-        });
-        return;
-      }
-
-      const metrics = getPortfolioScrollMetrics();
-      if (!metrics) return;
-
-      const targetScrollY =
-        metrics.sectionTop +
-        (metrics.mediaScrollDistance * (targetIndex + 0.99)) /
-          portfolioMediaCards.length;
-      window.scrollTo({
-        top: targetScrollY,
-        behavior: "smooth",
-      });
-    }
-
-    function showPreviousPortfolioMedia() {
-      navigatePortfolioMedia(-1);
-    }
-
-    function showNextPortfolioMedia() {
-      navigatePortfolioMedia(1);
     }
 
     function updateSunProgress() {
@@ -1680,14 +1608,6 @@ export default function Home() {
     exploreWorkLink?.addEventListener("click", startAutoplayScroll);
     previousScrollButton?.addEventListener("click", navigateToPreviousStop);
     nextScrollButton?.addEventListener("click", navigateToNextStop);
-    portfolioMediaPreviousButton?.addEventListener(
-      "click",
-      showPreviousPortfolioMedia
-    );
-    portfolioMediaNextButton?.addEventListener(
-      "click",
-      showNextPortfolioMedia
-    );
     skillNavigationRef.current = scrollToSkills;
     introductionLinks.forEach((link) => {
       link.addEventListener("click", hideOrbsForIntroduction);
@@ -1858,14 +1778,6 @@ export default function Home() {
         navigateToPreviousStop
       );
       nextScrollButton?.removeEventListener("click", navigateToNextStop);
-      portfolioMediaPreviousButton?.removeEventListener(
-        "click",
-        showPreviousPortfolioMedia
-      );
-      portfolioMediaNextButton?.removeEventListener(
-        "click",
-        showNextPortfolioMedia
-      );
       skillNavigationRef.current = null;
       stopAutoplayScroll();
       heroObserver?.disconnect();
@@ -2098,21 +2010,7 @@ export default function Home() {
             </p>
           </div>
           <div className="portfolio-media-stage">
-            <div
-              className="portfolio-media-navigation"
-              role="group"
-              aria-label="Portfolio media navigation"
-            >
-              <button
-                className="portfolio-media-control portfolio-media-previous"
-                type="button"
-                aria-label="Previous media"
-                disabled
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m14.5 5-7 7 7 7" />
-                </svg>
-              </button>
+            <div className="portfolio-media-status">
               <div
                 className="portfolio-media-counter"
                 aria-live="polite"
@@ -2121,15 +2019,6 @@ export default function Home() {
                 <span className="portfolio-media-count">01</span>
                 <span> / 10</span>
               </div>
-              <button
-                className="portfolio-media-control portfolio-media-next"
-                type="button"
-                aria-label="Next media"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m9.5 5 7 7-7 7" />
-                </svg>
-              </button>
             </div>
             {Array.from({ length: 10 }, (_, index) => {
               const number = String(index + 1).padStart(2, "0");
