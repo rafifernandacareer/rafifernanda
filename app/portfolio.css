@@ -244,21 +244,13 @@ a:focus-visible {
   letter-spacing: -0.4px;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border: 1px solid rgba(25, 25, 25, 0.12);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.88);
-  font-family: "Manrope", sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.brand-mark span {
-  color: var(--accent);
+  object-fit: cover;
 }
 
 .nav-links {
@@ -1802,10 +1794,6 @@ a:focus-visible {
   font-size: 11px;
 }
 
-.footer-dot {
-  color: var(--accent);
-}
-
 /* TABLET */
 
 @media (max-width: 900px) {
@@ -1877,7 +1865,7 @@ a:focus-visible {
     font-size: 13px;
   }
 
-  .brand-mark {
+  .brand-logo {
     width: 32px;
     height: 32px;
     border-radius: 10px;

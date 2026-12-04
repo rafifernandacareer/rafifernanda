@@ -1928,9 +1928,14 @@ export default function Home() {
             href="#home"
             aria-label="Rafi Fernanda, home"
           >
-            <span className="brand-mark">
-              R<span>.</span>
-            </span>
+            <Image
+              className="brand-logo"
+              src="/rf-monogram.png"
+              alt=""
+              width={128}
+              height={128}
+              loading="eager"
+            />
             <span>Rafi Fernanda</span>
           </a>
 
@@ -2355,7 +2360,14 @@ export default function Home() {
 
       <footer className="site-footer">
         <a className="brand" href="#home">
-          R<span className="footer-dot">.</span> Rafi Fernanda
+          <Image
+            className="brand-logo"
+            src="/rf-monogram.png"
+            alt=""
+            width={128}
+            height={128}
+          />
+          <span>Rafi Fernanda</span>
         </a>
 
         <span>Designed with curiosity © 2026</span>
