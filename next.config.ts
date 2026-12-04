@@ -6,8 +6,6 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   devIndicators: false,
-  cacheComponents: true,
-  partialPrefetching: true,
   output: "export",
   images: {
     unoptimized: true,
