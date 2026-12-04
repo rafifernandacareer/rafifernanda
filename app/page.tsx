@@ -293,6 +293,10 @@ export default function Home() {
     const count = window.innerWidth < 700 ? 11 : 19;
 
     function getOrbScale() {
+      if (window.innerWidth <= 650) {
+        return Math.min(0.65, window.innerHeight / 900);
+      }
+
       return Math.min(1, width / 1440);
     }
 
