@@ -160,6 +160,7 @@ export default function Home() {
       introduction?.querySelectorAll<HTMLElement>(".introduction-cloud");
     let introductionObserver: IntersectionObserver | null = null;
     let heroObserver: IntersectionObserver | null = null;
+    let orbAnimationObserver: IntersectionObserver | null = null;
     let sunProgressFrame = 0;
     let hasEnteredHero = false;
     let lastScrollY = window.scrollY;
@@ -283,6 +284,10 @@ export default function Home() {
     let animationId = 0;
     let lastTime = 0;
     let isRunning = true;
+    const heroBounds = hero.getBoundingClientRect();
+    let isHeroInView =
+      heroBounds.bottom > 0 && heroBounds.top < window.innerHeight;
+    let isPageVisible = document.visibilityState === "visible";
 
     const pointer = { x: -1000, y: -1000 };
     const count = window.innerWidth < 700 ? 11 : 19;
@@ -1625,7 +1630,15 @@ export default function Home() {
     if (window.location.hash === "#skill") scrollToSkills();
 
     function render(time: number) {
-      if (!isRunning) return;
+      if (
+        !isRunning ||
+        prefersReducedMotion ||
+        !isHeroInView ||
+        !isPageVisible
+      ) {
+        animationId = 0;
+        return;
+      }
 
       const delta = lastTime
         ? Math.min((time - lastTime) / 16.67, 2)
@@ -1740,14 +1753,56 @@ export default function Home() {
           `translate3d(${orb.x}px, ${orb.y}px, 0)`;
       });
 
-      animationId = requestAnimationFrame(render);
+      if (
+        isRunning &&
+        !prefersReducedMotion &&
+        isHeroInView &&
+        isPageVisible
+      ) {
+        animationId = requestAnimationFrame(render);
+      } else {
+        animationId = 0;
+      }
     }
 
-    animationId = requestAnimationFrame(render);
+    function updateOrbAnimationActivity() {
+      const shouldAnimate =
+        isRunning &&
+        !prefersReducedMotion &&
+        isHeroInView &&
+        isPageVisible;
+
+      if (shouldAnimate && !animationId) {
+        lastTime = 0;
+        animationId = requestAnimationFrame(render);
+      } else if (!shouldAnimate && animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = 0;
+      }
+    }
+
+    function handlePageVisibilityChange() {
+      isPageVisible = document.visibilityState === "visible";
+      updateOrbAnimationActivity();
+    }
+
+    if ("IntersectionObserver" in window) {
+      orbAnimationObserver = new IntersectionObserver((entries) => {
+        isHeroInView = Boolean(entries[0]?.isIntersecting);
+        updateOrbAnimationActivity();
+      });
+      orbAnimationObserver.observe(hero);
+    }
+    document.addEventListener("visibilitychange", handlePageVisibilityChange);
+    updateOrbAnimationActivity();
 
     return () => {
       isRunning = false;
       cancelAnimationFrame(animationId);
+      document.removeEventListener(
+        "visibilitychange",
+        handlePageVisibilityChange
+      );
       if (sunProgressFrame) cancelAnimationFrame(sunProgressFrame);
       if (polaroidAnimationFrame) {
         cancelAnimationFrame(polaroidAnimationFrame);
@@ -1781,6 +1836,7 @@ export default function Home() {
       skillNavigationRef.current = null;
       stopAutoplayScroll();
       heroObserver?.disconnect();
+      orbAnimationObserver?.disconnect();
       introductionObserver?.disconnect();
 
       introductionLinks.forEach((link) => {
