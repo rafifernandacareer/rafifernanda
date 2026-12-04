@@ -1930,7 +1930,7 @@ export default function Home() {
           >
             <Image
               className="brand-logo"
-              src="/rf-monogram.png"
+              src="/rf-monogram-black.png"
               alt=""
               width={128}
               height={128}
@@ -2362,7 +2362,7 @@ export default function Home() {
         <a className="brand" href="#home">
           <Image
             className="brand-logo"
-            src="/rf-monogram.png"
+            src="/rf-monogram-black.png"
             alt=""
             width={128}
             height={128}
