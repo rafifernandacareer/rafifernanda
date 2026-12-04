@@ -836,6 +836,7 @@ export default function Home() {
 
       if (polaroid && !prefersReducedMotion) {
         const distanceRemaining = 1 - polaroidProgress;
+        const horizontalMotionScale = window.innerWidth <= 650 ? 0.75 : 1;
         const polaroidX =
           distanceRemaining * -110 +
           windSway * 95 +
@@ -846,7 +847,10 @@ export default function Home() {
           windFlutter * 16 +
           flagMotion * flagFlutter * 4;
 
-        polaroid.style.setProperty("--polaroid-x", `${polaroidX}px`);
+        polaroid.style.setProperty(
+          "--polaroid-x",
+          `${polaroidX * horizontalMotionScale}px`
+        );
         polaroid.style.setProperty("--polaroid-y", `${polaroidY}px`);
         polaroid.style.setProperty(
           "--polaroid-z",
