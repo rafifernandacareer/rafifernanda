@@ -149,6 +149,10 @@ export default function Home() {
       portfolioSection?.querySelectorAll<HTMLElement>(".portfolio-skill-item");
     const exploreWorkLink =
       hero.querySelector<HTMLAnchorElement>(".hero-actions .button-primary");
+    const previousScrollButton =
+      pageRoot?.querySelector<HTMLButtonElement>(".scroll-step-previous");
+    const nextScrollButton =
+      pageRoot?.querySelector<HTMLButtonElement>(".scroll-step-next");
     const introduction = hero.parentElement?.querySelector<HTMLElement>("#about");
     const introductionCopy =
       introduction?.querySelector<HTMLElement>(".introduction-copy");
@@ -1157,6 +1161,7 @@ export default function Home() {
       }
       updatePortfolioProgress();
       scheduleSunProgress();
+      updateScrollStepControls();
     }
 
     function getToolkitScrollStops() {
@@ -1238,6 +1243,33 @@ export default function Home() {
       });
 
       return stops.sort((first, second) => first.top - second.top);
+    }
+
+    function getNavigationStops() {
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const stops = [
+        0,
+        ...getAutoplayScrollStops().map((stop) =>
+          Math.min(maxScrollY, Math.max(0, stop.top))
+        ),
+        maxScrollY,
+      ].sort((first, second) => first - second);
+
+      return stops.filter(
+        (stop, index) => index === 0 || stop - stops[index - 1] > 1
+      );
+    }
+
+    function updateScrollStepControls() {
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (previousScrollButton) previousScrollButton.disabled = window.scrollY <= 1;
+      if (nextScrollButton) nextScrollButton.disabled = window.scrollY >= maxScrollY - 1;
     }
 
     function animateToolkitScrollTo(
@@ -1419,6 +1451,85 @@ export default function Home() {
       }
     }
 
+    function animateScrollTo(targetTop: number, onComplete: () => void) {
+      const startY = window.scrollY;
+      const distance = targetTop - startY;
+
+      if (prefersReducedMotion || Math.abs(distance) < 1) {
+        window.scrollTo({ top: targetTop, behavior: "instant" });
+        autoplayScrollAnimationFrame = 0;
+        onComplete();
+        return;
+      }
+
+      const duration = Math.max(500, (Math.abs(distance) / 260) * 1000);
+      const startedAt = performance.now();
+
+      function step(now: number) {
+        if (!isAutoplayScrollRunning) return;
+
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const easedProgress =
+          progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        window.scrollTo({
+          top: startY + distance * easedProgress,
+          behavior: "instant",
+        });
+
+        if (progress < 1) {
+          autoplayScrollAnimationFrame = requestAnimationFrame(step);
+        } else {
+          window.scrollTo({ top: targetTop, behavior: "instant" });
+          autoplayScrollAnimationFrame = 0;
+          onComplete();
+        }
+      }
+
+      autoplayScrollAnimationFrame = requestAnimationFrame(step);
+    }
+
+    function navigateToAdjacentStop(direction: -1 | 1) {
+      stopAutoplayScroll();
+
+      const stops = getNavigationStops();
+      const currentY = window.scrollY;
+      const threshold = Math.min(64, Math.max(24, window.innerHeight * 0.06));
+      let currentStopIndex = -1;
+      let nearestDistance = threshold + 1;
+
+      stops.forEach((stop, index) => {
+        const distance = Math.abs(stop - currentY);
+        if (distance < nearestDistance) {
+          currentStopIndex = index;
+          nearestDistance = distance;
+        }
+      });
+
+      const targetStop =
+        currentStopIndex >= 0
+          ? stops[currentStopIndex + direction]
+          : direction > 0
+            ? stops.find((stop) => stop > currentY + 1)
+            : [...stops].reverse().find((stop) => stop < currentY - 1);
+      if (targetStop === undefined) return;
+
+      isAutoplayScrollRunning = true;
+      animateScrollTo(targetStop, () => {
+        isAutoplayScrollRunning = false;
+        updateScrollStepControls();
+      });
+    }
+
+    function navigateToPreviousStop() {
+      navigateToAdjacentStop(-1);
+    }
+
+    function navigateToNextStop() {
+      navigateToAdjacentStop(1);
+    }
+
     function startAutoplayScroll(event: MouseEvent) {
       event.preventDefault();
       stopAutoplayScroll();
@@ -1446,8 +1557,6 @@ export default function Home() {
         }
 
         const currentStop = stops[stopIndex];
-        const startY = window.scrollY;
-        const distance = currentStop.top - startY;
 
         function holdAtStop() {
           stopIndex += 1;
@@ -1457,38 +1566,7 @@ export default function Home() {
           }, currentStop.pauseMs);
         }
 
-        if (prefersReducedMotion || Math.abs(distance) < 1) {
-          window.scrollTo({ top: currentStop.top, behavior: "instant" });
-          holdAtStop();
-          return;
-        }
-
-        const duration = Math.max(500, (Math.abs(distance) / 260) * 1000);
-        const startedAt = performance.now();
-
-        function step(now: number) {
-          if (!isAutoplayScrollRunning) return;
-
-          const progress = Math.min(1, (now - startedAt) / duration);
-          const easedProgress =
-            progress < 0.5
-              ? 4 * progress * progress * progress
-              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-          window.scrollTo({
-            top: startY + distance * easedProgress,
-            behavior: "instant",
-          });
-
-          if (progress < 1) {
-            autoplayScrollAnimationFrame = requestAnimationFrame(step);
-          } else {
-            window.scrollTo({ top: currentStop.top, behavior: "instant" });
-            autoplayScrollAnimationFrame = 0;
-            holdAtStop();
-          }
-        }
-
-        autoplayScrollAnimationFrame = requestAnimationFrame(step);
+        animateScrollTo(currentStop.top, holdAtStop);
       }
 
       moveToNextStop();
@@ -1600,6 +1678,8 @@ export default function Home() {
     window.addEventListener("keydown", stopAutoplayScroll);
     window.addEventListener("keydown", handleToolkitKeydown);
     exploreWorkLink?.addEventListener("click", startAutoplayScroll);
+    previousScrollButton?.addEventListener("click", navigateToPreviousStop);
+    nextScrollButton?.addEventListener("click", navigateToNextStop);
     portfolioMediaPreviousButton?.addEventListener(
       "click",
       showPreviousPortfolioMedia
@@ -1621,6 +1701,7 @@ export default function Home() {
     });
     updatePortfolioProgress();
     updateSunProgress();
+    updateScrollStepControls();
     if (window.location.hash === "#skill") scrollToSkills();
 
     function render(time: number) {
@@ -1772,6 +1853,11 @@ export default function Home() {
       window.removeEventListener("keydown", stopAutoplayScroll);
       window.removeEventListener("keydown", handleToolkitKeydown);
       exploreWorkLink?.removeEventListener("click", startAutoplayScroll);
+      previousScrollButton?.removeEventListener(
+        "click",
+        navigateToPreviousStop
+      );
+      nextScrollButton?.removeEventListener("click", navigateToNextStop);
       portfolioMediaPreviousButton?.removeEventListener(
         "click",
         showPreviousPortfolioMedia
@@ -1817,6 +1903,47 @@ export default function Home() {
           <path d="M5.75 9.25v10h12.5v-10M9.5 19.25v-6h5v6" />
         </svg>
       </a>
+
+      <nav className="scroll-step-controls" aria-label="Guided page navigation">
+        <button
+          className="scroll-step-button scroll-step-previous"
+          type="button"
+          aria-label="Previous stop"
+          title="Previous stop"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5" />
+          </svg>
+          <span>Back</span>
+        </button>
+        <button
+          className="scroll-step-button scroll-step-next"
+          type="button"
+          aria-label="Next stop"
+          title="Next stop"
+        >
+          <span>Next</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14m0 0 5.5-5.5M12 19l-5.5-5.5" />
+          </svg>
+        </button>
+      </nav>
 
       <section className="hero" id="home">
         <div className="hero-glow" aria-hidden="true" />
