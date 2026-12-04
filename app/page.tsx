@@ -467,10 +467,22 @@ export default function Home() {
         );
         return progress * progress * (3 - 2 * progress);
       };
+      const toolkitTextTimings =
+        window.innerWidth <= 650
+          ? {
+              kicker: [0.9, 0.97],
+              heading: [0.92, 0.99],
+              description: [0.94, 1],
+            }
+          : {
+              kicker: [0.94, 0.97],
+              heading: [0.95, 0.98],
+              description: [0.96, 0.99],
+            };
       const toolkitHeadingProgress = getToolkitTextProgress(
         sectionThreeProgress,
-        0.95,
-        0.98
+        toolkitTextTimings.heading[0],
+        toolkitTextTimings.heading[1]
       );
       portfolioToolkitTitleOverlay?.style.setProperty(
         "opacity",
@@ -486,7 +498,13 @@ export default function Home() {
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-kicker-progress",
-        String(getToolkitTextProgress(sectionThreeProgress, 0.94, 0.97))
+        String(
+          getToolkitTextProgress(
+            sectionThreeProgress,
+            toolkitTextTimings.kicker[0],
+            toolkitTextTimings.kicker[1]
+          )
+        )
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-heading-progress",
@@ -494,7 +512,13 @@ export default function Home() {
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-description-progress",
-        String(getToolkitTextProgress(sectionThreeProgress, 0.96, 0.99))
+        String(
+          getToolkitTextProgress(
+            sectionThreeProgress,
+            toolkitTextTimings.description[0],
+            toolkitTextTimings.description[1]
+          )
+        )
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-exit-progress",
