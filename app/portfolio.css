@@ -1995,7 +1995,7 @@ a:focus-visible {
 
   .portfolio-media-stage {
     position: absolute;
-    top: 66%;
+    top: 63%;
     left: var(--page-padding);
     width: calc(100% - var(--page-padding) * 2);
     height: 38svh;
