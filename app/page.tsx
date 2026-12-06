@@ -2085,9 +2085,11 @@ export default function Home() {
                           ? "Graphic Design"
                           : index === 5
                             ? "Illustration"
-                            : isVideo
-                              ? "VIDEO"
-                              : "PHOTO";
+                            : index === 6
+                              ? "3D CAD"
+                              : isVideo
+                                ? "VIDEO"
+                                : "PHOTO";
 
               return (
                 <article
@@ -2096,7 +2098,7 @@ export default function Home() {
                   aria-label={
                     isFinalMedia
                       ? "Navy transition page"
-                      : index < 6
+                      : index < 7
                         ? `${mediaCategory} project ${number}`
                         : `${type} template ${number}`
                   }
@@ -2268,7 +2270,7 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      {index < 6 ? (
+                      {index < 7 ? (
                         <div className="portfolio-media-photo">
                           <Image
                             src={
@@ -2282,7 +2284,9 @@ export default function Home() {
                                       ? "/portfolio-project-04.jpg"
                                       : index === 4
                                         ? "/portfolio-project-05.jpg"
-                                        : "/portfolio-project-06.jpg"
+                                        : index === 5
+                                          ? "/portfolio-project-06.jpg"
+                                          : "/portfolio-project-07.png"
                             }
                             alt={
                               index === 0
@@ -2295,11 +2299,23 @@ export default function Home() {
                                       ? "Potret wisudawati mengenakan toga dan busana biru."
                                       : index === 4
                                         ? "Desain kartu autentik Fernanda Jewelry menampilkan cincin berlian."
-                                        : "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
+                                        : index === 5
+                                          ? "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
+                                          : "Screenshot Matrix 9.0 menampilkan model perhiasan emas dalam 3D CAD dan render."
                             }
-                            width={index === 5 ? 1080 : index === 4 ? 1224 : 768}
+                            width={
+                              index === 6
+                                ? 1440
+                                : index === 5
+                                  ? 1080
+                                  : index === 4
+                                    ? 1224
+                                    : 768
+                            }
                             height={
-                              index === 5
+                              index === 6
+                                ? 900
+                                : index === 5
                                 ? 1351
                                 : index === 0 || index === 3
                                 ? 1024
