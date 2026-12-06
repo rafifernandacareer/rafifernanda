@@ -653,6 +653,25 @@ a:focus-visible {
   background: #fcfbfa;
 }
 
+#achievement {
+  color: #fff;
+  background:
+    linear-gradient(rgba(5, 10, 18, 0.46), rgba(5, 10, 18, 0.62)),
+    url("/achievement-background.jpg") center 48% / cover no-repeat;
+}
+
+#achievement .section-kicker {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+#achievement > p:not(.section-kicker) {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+#achievement h2 span {
+  color: #ffd27b;
+}
+
 .content-section.portfolio-section {
   min-height: 755svh;
   margin-top: -100svh;
