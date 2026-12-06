@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./portfolio.css";
 
 type Orb = {
@@ -104,6 +104,132 @@ const toolkitSkills = [
   { name: "E-commerce Managing", mark: "EC", icon: "ecommerce-management", rating: 5, isAdobe: false, row: 5 },
   { name: "Business Managing", mark: "BM", icon: "business-managing", rating: 5, isAdobe: false, row: 6 },
 ] as const;
+
+function AchievementClock() {
+  const [localTime, setLocalTime] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const updateTime = () => setLocalTime(new Date());
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const seconds = localTime?.getSeconds() ?? 0;
+  const minutes = localTime?.getMinutes() ?? 0;
+  const hours = localTime?.getHours() ?? 0;
+  const secondAngle = seconds * 6;
+  const minuteAngle = (minutes + seconds / 60) * 6;
+  const hourAngle = ((hours % 12) + minutes / 60 + seconds / 3600) * 30;
+
+  return (
+    <div
+      className="achievement-clock"
+      role="img"
+      aria-label={
+        localTime
+          ? `Local time: ${localTime.toLocaleTimeString()}`
+          : "Local time clock"
+      }
+    >
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="achievement-clock-face" cx="34%" cy="25%" r="78%">
+            <stop offset="0%" stopColor="#f3eedc" />
+            <stop offset="72%" stopColor="#e7e1ca" />
+            <stop offset="100%" stopColor="#d2c7a9" />
+          </radialGradient>
+        </defs>
+        <circle
+          cx="100"
+          cy="100"
+          r="96"
+          fill="url(#achievement-clock-face)"
+          stroke="#594a37"
+          strokeWidth="5"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="89"
+          fill="none"
+          stroke="#b6a887"
+          strokeWidth="1.5"
+        />
+        {Array.from({ length: 60 }, (_, index) => {
+          const isHourMark = index % 5 === 0;
+
+          return (
+            <line
+              key={index}
+              x1="100"
+              y1={isHourMark ? "14" : "17"}
+              x2="100"
+              y2={isHourMark ? "28" : "22"}
+              stroke="#40372b"
+              strokeWidth={isHourMark ? "2.5" : "1"}
+              transform={`rotate(${index * 6} 100 100)`}
+            />
+          );
+        })}
+        {Array.from({ length: 12 }, (_, index) => {
+          const angle = (index * Math.PI) / 6;
+          const x = 100 + 63 * Math.sin(angle);
+          const y = 100 - 63 * Math.cos(angle);
+          const numeral = index === 0 ? 12 : index;
+
+          return (
+            <text
+              key={numeral}
+              x={x}
+              y={y}
+              fill="#30291f"
+              fontFamily="Georgia, serif"
+              fontSize="18"
+              fontWeight="700"
+              textAnchor="middle"
+              dominantBaseline="central"
+            >
+              {numeral}
+            </text>
+          );
+        })}
+        <line
+          x1="100"
+          y1="103"
+          x2="100"
+          y2="59"
+          stroke="#30291f"
+          strokeLinecap="round"
+          strokeWidth="6"
+          transform={`rotate(${hourAngle} 100 100)`}
+        />
+        <line
+          x1="100"
+          y1="105"
+          x2="100"
+          y2="37"
+          stroke="#30291f"
+          strokeLinecap="round"
+          strokeWidth="3.5"
+          transform={`rotate(${minuteAngle} 100 100)`}
+        />
+        <line
+          x1="100"
+          y1="115"
+          x2="100"
+          y2="27"
+          stroke="#8f4936"
+          strokeLinecap="round"
+          strokeWidth="1.5"
+          transform={`rotate(${secondAngle} 100 100)`}
+        />
+        <circle cx="100" cy="100" r="5" fill="#40372b" />
+      </svg>
+    </div>
+  );
+}
 
 export default function Home() {
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -2370,7 +2496,14 @@ export default function Home() {
         </p>
       </div>
 
+      <section
+        className="skills-gradient-transition"
+        aria-label="Section transition"
+        aria-hidden="true"
+      />
+
       <section className="content-section" id="achievement">
+        <AchievementClock />
         <p className="section-kicker">04 / MILESTONES</p>
         <h2>
           Achievements<span>.</span>
