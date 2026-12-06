@@ -2065,7 +2065,11 @@ export default function Home() {
             </div>
             {Array.from({ length: 10 }, (_, index) => {
               const number = String(index + 1).padStart(2, "0");
-              const isVideo = index % 2 === 1 && index !== 1 && index !== 3;
+              const isVideo =
+                index % 2 === 1 &&
+                index !== 1 &&
+                index !== 3 &&
+                index !== 5;
               const isFinalMedia = index === 9;
               const type = isVideo ? "video" : "photo";
               const mediaCategory =
@@ -2079,9 +2083,11 @@ export default function Home() {
                         ? "Potrait Photograpyh"
                         : index === 4
                           ? "Graphic Design"
-                          : isVideo
-                            ? "VIDEO"
-                            : "PHOTO";
+                          : index === 5
+                            ? "Illustration"
+                            : isVideo
+                              ? "VIDEO"
+                              : "PHOTO";
 
               return (
                 <article
@@ -2090,7 +2096,7 @@ export default function Home() {
                   aria-label={
                     isFinalMedia
                       ? "Navy transition page"
-                      : index < 5
+                      : index < 6
                         ? `${mediaCategory} project ${number}`
                         : `${type} template ${number}`
                   }
@@ -2262,7 +2268,7 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      {index < 5 ? (
+                      {index < 6 ? (
                         <div className="portfolio-media-photo">
                           <Image
                             src={
@@ -2274,7 +2280,9 @@ export default function Home() {
                                     ? "/portfolio-project-03.jpg"
                                     : index === 3
                                       ? "/portfolio-project-04.jpg"
-                                      : "/portfolio-project-05.jpg"
+                                      : index === 4
+                                        ? "/portfolio-project-05.jpg"
+                                        : "/portfolio-project-06.jpg"
                             }
                             alt={
                               index === 0
@@ -2285,11 +2293,15 @@ export default function Home() {
                                     ? "Cincin pria minimalis perak dalam foto produk."
                                     : index === 3
                                       ? "Potret wisudawati mengenakan toga dan busana biru."
-                                      : "Desain kartu autentik Fernanda Jewelry menampilkan cincin berlian."
+                                      : index === 4
+                                        ? "Desain kartu autentik Fernanda Jewelry menampilkan cincin berlian."
+                                        : "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
                             }
-                            width={index === 4 ? 1224 : 768}
+                            width={index === 5 ? 1080 : index === 4 ? 1224 : 768}
                             height={
-                              index === 0 || index === 3
+                              index === 5
+                                ? 1351
+                                : index === 0 || index === 3
                                 ? 1024
                                 : index === 4
                                   ? 816
