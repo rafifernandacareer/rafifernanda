@@ -2069,7 +2069,8 @@ export default function Home() {
                 index % 2 === 1 &&
                 index !== 1 &&
                 index !== 3 &&
-                index !== 5;
+                index !== 5 &&
+                index !== 7;
               const isFinalMedia = index === 9;
               const type = isVideo ? "video" : "photo";
               const mediaCategory =
@@ -2087,9 +2088,11 @@ export default function Home() {
                             ? "Illustration"
                             : index === 6
                               ? "3D CAD"
-                              : isVideo
-                                ? "VIDEO"
-                                : "PHOTO";
+                              : index === 7
+                                ? "Jewelry Manufacturing"
+                                : isVideo
+                                  ? "VIDEO"
+                                  : "PHOTO";
 
               return (
                 <article
@@ -2098,7 +2101,7 @@ export default function Home() {
                   aria-label={
                     isFinalMedia
                       ? "Navy transition page"
-                      : index < 7
+                      : index < 8
                         ? `${mediaCategory} project ${number}`
                         : `${type} template ${number}`
                   }
@@ -2270,7 +2273,7 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      {index < 7 ? (
+                      {index < 8 ? (
                         <div className="portfolio-media-photo">
                           <Image
                             src={
@@ -2286,7 +2289,9 @@ export default function Home() {
                                         ? "/portfolio-project-05.jpg"
                                         : index === 5
                                           ? "/portfolio-project-06.jpg"
-                                          : "/portfolio-project-07.png"
+                                          : index === 6
+                                            ? "/portfolio-project-07.png"
+                                            : "/portfolio-project-08.jpg"
                             }
                             alt={
                               index === 0
@@ -2301,10 +2306,14 @@ export default function Home() {
                                         ? "Desain kartu autentik Fernanda Jewelry menampilkan cincin berlian."
                                         : index === 5
                                           ? "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
-                                          : "Screenshot Matrix 9.0 menampilkan model perhiasan emas dalam 3D CAD dan render."
+                                          : index === 6
+                                            ? "Screenshot Matrix 9.0 menampilkan model perhiasan emas dalam 3D CAD dan render."
+                                            : "Foto beberapa perhiasan emas yang sedang dikenakan."
                             }
                             width={
-                              index === 6
+                              index === 7
+                                ? 750
+                                : index === 6
                                 ? 1440
                                 : index === 5
                                   ? 1080
@@ -2313,7 +2322,9 @@ export default function Home() {
                                     : 768
                             }
                             height={
-                              index === 6
+                              index === 7
+                                ? 1334
+                                : index === 6
                                 ? 900
                                 : index === 5
                                 ? 1351
