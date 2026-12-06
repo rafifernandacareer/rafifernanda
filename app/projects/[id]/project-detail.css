@@ -63,6 +63,7 @@
   color: #555f65;
   font-size: clamp(15px, 2vw, 18px);
   line-height: 1.7;
+  font-family: var(--font-poppins), sans-serif;
 }
 
 .project-detail-placeholder {
@@ -77,4 +78,5 @@
   color: #687981;
   font-size: 14px;
   text-align: center;
+  font-family: var(--font-poppins), sans-serif;
 }

@@ -1883,17 +1883,6 @@ export default function Home() {
           aria-label="Previous stop"
           title="Previous stop"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5" />
-          </svg>
           <span>Back</span>
         </button>
         <button
@@ -1903,17 +1892,6 @@ export default function Home() {
           title="Next stop"
         >
           <span>Next</span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14m0 0 5.5-5.5M12 19l-5.5-5.5" />
-          </svg>
         </button>
       </nav>
 
@@ -1986,7 +1964,7 @@ export default function Home() {
 
           <div className="hero-actions">
             <a className="button-primary" href="#portfolio">
-              Auto Explore Site <span>↗</span>
+              Auto Explore Site
             </a>
           </div>
 
@@ -2087,7 +2065,7 @@ export default function Home() {
             </div>
             {Array.from({ length: 10 }, (_, index) => {
               const number = String(index + 1).padStart(2, "0");
-              const isVideo = index % 2 === 1 && index !== 1;
+              const isVideo = index % 2 === 1 && index !== 1 && index !== 3;
               const isFinalMedia = index === 9;
               const type = isVideo ? "video" : "photo";
               const mediaCategory =
@@ -2097,9 +2075,13 @@ export default function Home() {
                     ? "Landscape Photography"
                     : index === 2
                       ? "Product Photography"
-                      : isVideo
-                        ? "VIDEO"
-                        : "PHOTO";
+                      : index === 3
+                        ? "Potrait Photograpyh"
+                        : index === 4
+                          ? "Graphic Design"
+                          : isVideo
+                            ? "VIDEO"
+                            : "PHOTO";
 
               return (
                 <article
@@ -2108,7 +2090,7 @@ export default function Home() {
                   aria-label={
                     isFinalMedia
                       ? "Navy transition page"
-                      : index < 3
+                      : index < 5
                         ? `${mediaCategory} project ${number}`
                         : `${type} template ${number}`
                   }
@@ -2280,7 +2262,7 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      {index < 3 ? (
+                      {index < 5 ? (
                         <div className="portfolio-media-photo">
                           <Image
                             src={
@@ -2288,17 +2270,31 @@ export default function Home() {
                                 ? "/portfolio-project-01.jpg"
                                 : index === 1
                                   ? "/portfolio-project-02.jpg"
-                                  : "/portfolio-project-03.jpg"
+                                  : index === 2
+                                    ? "/portfolio-project-03.jpg"
+                                    : index === 3
+                                      ? "/portfolio-project-04.jpg"
+                                      : "/portfolio-project-05.jpg"
                             }
                             alt={
                               index === 0
                                 ? "Perahu dan pantulan bendera merah putih di tepi pantai."
                                 : index === 1
                                   ? "Pembangunan proyek konstruksi dengan alat berat dan struktur baja."
-                                  : "Cincin pria minimalis perak dalam foto produk."
+                                  : index === 2
+                                    ? "Cincin pria minimalis perak dalam foto produk."
+                                    : index === 3
+                                      ? "Potret wisudawati mengenakan toga dan busana biru."
+                                      : "Desain kartu autentik Fernanda Jewelry menampilkan cincin berlian."
                             }
-                            width={768}
-                            height={index === 0 ? 1024 : 768}
+                            width={index === 4 ? 1224 : 768}
+                            height={
+                              index === 0 || index === 3
+                                ? 1024
+                                : index === 4
+                                  ? 816
+                                  : 768
+                            }
                             sizes="(max-width: 650px) 90vw, 600px"
                           />
                         </div>

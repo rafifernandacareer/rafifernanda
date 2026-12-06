@@ -24,6 +24,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Automatic GitHub sync
+
+On Windows, run `npm.cmd run sync` in a separate terminal and leave it running.
+It watches for Git changes and commits and pushes them after 30 seconds without
+further edits. Files excluded by `.gitignore` are not included. Stop it with
+`Ctrl+C`.
+
+The GitHub Pages workflow deploys each successful push automatically.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

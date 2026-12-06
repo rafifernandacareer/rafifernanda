@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "sync": "node scripts/auto-sync.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
