@@ -2111,6 +2111,15 @@ a:focus-visible {
     font-size: 13px;
   }
 
+  #achievement {
+    min-height: 100svh;
+    background: #071426;
+  }
+
+  #achievement .achievement-copy {
+    top: 24px;
+  }
+
   .site-footer {
     align-items: flex-start;
     flex-direction: column;
