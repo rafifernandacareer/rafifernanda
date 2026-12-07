@@ -723,7 +723,7 @@ a:focus-visible {
 #achievement .achievement-copy {
   position: absolute;
   z-index: 1;
-  top: 24px;
+  top: clamp(-160px, -16vw, -90px);
   right: var(--page-padding);
   left: var(--page-padding);
   text-align: center;
@@ -1017,50 +1017,6 @@ a:focus-visible {
   transform: translateY(
     calc((1 - var(--toolkit-description-progress, 0)) * 10px)
   );
-}
-
-.portfolio-toolkit-title-overlay {
-  position: fixed;
-  z-index: 10000;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  padding: 24px;
-  color: #f4f6fb;
-  opacity: 0;
-  pointer-events: none;
-  text-align: center;
-}
-
-.portfolio-toolkit-title-overlay .section-kicker {
-  margin-bottom: 14px;
-  color: rgba(237, 246, 255, 0.7);
-}
-
-.portfolio-toolkit-title-overlay h2 {
-  max-width: 900px;
-  margin: 0;
-  font-family: "Manrope", sans-serif;
-  font-size: clamp(36px, 5.5vw, 66px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.06em;
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: antialiased;
-}
-
-.portfolio-toolkit-title-overlay h2 span {
-  color: var(--accent);
-}
-
-.portfolio-toolkit-title-overlay > p:not(.section-kicker) {
-  max-width: 550px;
-  margin: 18px 0 0;
-  color: rgba(229, 236, 249, 0.78);
-  font-size: clamp(12px, 1vw, 14px);
-  line-height: 1.9;
 }
 
 .portfolio-skills-grid {

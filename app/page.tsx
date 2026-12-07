@@ -182,8 +182,8 @@ function AchievementClock() {
           return (
             <text
               key={numeral}
-              x={x}
-              y={y}
+              x={Number(x.toFixed(3))}
+              y={Number(y.toFixed(3))}
               fill="#30291f"
               fontFamily="Georgia, serif"
               fontSize="18"
@@ -257,10 +257,12 @@ export default function Home() {
       portfolioSection?.querySelector<HTMLElement>(".portfolio-media-final-page");
     const portfolioMediaFinalContent =
       portfolioSection?.querySelector<HTMLElement>(".portfolio-media-final-content");
-    const portfolioToolkitTitleOverlay =
-      hero.parentElement?.querySelector<HTMLElement>(
-        ".portfolio-toolkit-title-overlay"
-      );
+    const achievementCopy =
+      pageRoot?.querySelector<HTMLElement>("#achievement .achievement-copy");
+    const achievementWall =
+      pageRoot?.querySelector<HTMLElement>("#achievement .achievement-wall");
+    const contactSection =
+      pageRoot?.querySelector<HTMLElement>("#contact");
     const portfolioSkillsGrid =
       portfolioSection?.querySelector<HTMLElement>(".portfolio-skills-grid");
     const portfolioSkillItems =
@@ -602,18 +604,16 @@ export default function Home() {
         );
         return progress * progress * (3 - 2 * progress);
       };
+      const toolkitTextRevealStart =
+        animationScrollDistance + window.innerHeight * 0.16;
       const toolkitHeadingProgress = getToolkitTextProgress(
-        sectionThreeProgress,
-        0.95,
-        0.98
-      );
-      portfolioToolkitTitleOverlay?.style.setProperty(
-        "opacity",
-        String(toolkitHeadingProgress * (1 - toolkitExitProgress))
+        scrolledDistance,
+        toolkitTextRevealStart,
+        toolkitTextRevealStart + window.innerHeight * 0.18
       );
       portfolioMediaFinalContent?.style.setProperty(
         "opacity",
-        String(1 - toolkitHeadingProgress)
+        String(1 - toolkitExitProgress)
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--space-transition-opacity",
@@ -621,7 +621,13 @@ export default function Home() {
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-kicker-progress",
-        String(getToolkitTextProgress(sectionThreeProgress, 0.94, 0.97))
+        String(
+          getToolkitTextProgress(
+            scrolledDistance,
+            toolkitTextRevealStart - window.innerHeight * 0.04,
+            toolkitTextRevealStart + window.innerHeight * 0.1
+          )
+        )
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-heading-progress",
@@ -629,7 +635,13 @@ export default function Home() {
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-description-progress",
-        String(getToolkitTextProgress(sectionThreeProgress, 0.96, 0.99))
+        String(
+          getToolkitTextProgress(
+            scrolledDistance,
+            toolkitTextRevealStart + window.innerHeight * 0.04,
+            toolkitTextRevealStart + window.innerHeight * 0.2
+          )
+        )
       );
       portfolioMediaFinalPage?.style.setProperty(
         "--toolkit-exit-progress",
@@ -1249,7 +1261,11 @@ export default function Home() {
     }
 
     function getAutoplayScrollStops() {
-      const stops: { top: number; pauseMs: number }[] = [];
+      const stops: {
+        top: number;
+        pauseMs: number;
+        waitForNext?: boolean;
+      }[] = [];
       const viewportHeight = window.innerHeight;
       const getElementTop = (element: HTMLElement) =>
         window.scrollY + element.getBoundingClientRect().top;
@@ -1280,22 +1296,42 @@ export default function Home() {
         const toolkitStops = getToolkitScrollStops();
         if (toolkitStops) {
           stops.push(
+            { top: toolkitStops.entryStart, pauseMs: 2000 },
+            {
+              top: toolkitStops.entryStart + viewportHeight * 0.42,
+              pauseMs: 5000,
+              waitForNext: true,
+            },
             { top: toolkitStops.toolsPage, pauseMs: 5500 },
             { top: toolkitStops.skillsPage, pauseMs: 5500 }
           );
         }
       }
 
-      ["#achievement", "#contact"].forEach((selector) => {
-        const section =
-          pageRoot?.querySelector<HTMLElement>(selector);
-        if (section) {
-          stops.push({
-            top: getElementTop(section),
-            pauseMs: 5000,
-          });
-        }
-      });
+      if (achievementCopy) {
+        stops.push({
+          top:
+            getElementTop(achievementCopy) +
+            (achievementCopy.offsetHeight - viewportHeight) / 2,
+          pauseMs: 5000,
+        });
+      }
+
+      if (achievementWall) {
+        stops.push({
+          top:
+            getElementTop(achievementWall) +
+            (achievementWall.offsetHeight - viewportHeight) / 2,
+          pauseMs: 5000,
+        });
+      }
+
+      if (contactSection) {
+        stops.push({
+          top: getElementTop(contactSection),
+          pauseMs: 5000,
+        });
+      }
 
       stops.push({
         top: Math.max(
@@ -1623,6 +1659,11 @@ export default function Home() {
 
         function holdAtStop() {
           stopIndex += 1;
+          if (currentStop.waitForNext) {
+            stopAutoplayScroll();
+            return;
+          }
+
           autoplayPauseTimeout = window.setTimeout(() => {
             autoplayPauseTimeout = null;
             moveToNextStop();
@@ -2484,17 +2525,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <div className="portfolio-toolkit-title-overlay" aria-hidden="true">
-        <p className="section-kicker">03 / TOOLKIT</p>
-        <h2>
-          Skills &amp; tools<span>.</span>
-        </h2>
-        <p>
-          These are the skills and tools I use most frequently. I’m also familiar
-          with many others that I use less often.
-        </p>
-      </div>
 
       <section
         className="skills-gradient-transition"
