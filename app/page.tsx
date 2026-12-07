@@ -2503,14 +2503,17 @@ export default function Home() {
       />
 
       <section className="content-section" id="achievement">
+        <div className="achievement-wall" aria-hidden="true" />
         <AchievementClock />
-        <p className="section-kicker">04 / MILESTONES</p>
-        <h2>
-          Achievements<span>.</span>
-        </h2>
-        <p>
-          Tempat untuk menampilkan pencapaian dan sertifikatmu.
-        </p>
+        <div className="achievement-copy">
+          <p className="section-kicker">04 / MILESTONES</p>
+          <h2>
+            Achievements<span>.</span>
+          </h2>
+          <p>
+            Tempat untuk menampilkan pencapaian dan sertifikatmu.
+          </p>
+        </div>
       </section>
 
       <section className="content-section" id="contact">

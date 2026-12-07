@@ -668,23 +668,46 @@ a:focus-visible {
 }
 
 #achievement {
-  display: flex;
-  min-height: 150vw;
-  flex-direction: column;
-  justify-content: center;
+  --achievement-wall-offset: clamp(228px, calc(24vw + 8px), 308px);
+
+  min-height: 0;
+  padding: var(--achievement-wall-offset) 0 0;
   color: #fff;
   border-top: 0;
-  background-color: #071426;
-  background-image: url("/achievement-gallery-wall-top-vignette.jpeg");
-  background-position: center top;
-  background-size: 100% auto;
-  background-repeat: no-repeat;
+  isolation: isolate;
+  background: linear-gradient(
+    to bottom,
+    #071426 0,
+    #071426 calc(var(--achievement-wall-offset) + 3.35vw),
+    transparent calc(var(--achievement-wall-offset) + 3.35vw)
+  );
+}
+
+#achievement .achievement-wall {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1376 / 768;
+  border-radius: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
+  background: url("/achievement-gallery-wall-top-vignette.jpeg") center top /
+    100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 100%
+  );
 }
 
 .achievement-clock {
   position: absolute;
   z-index: 1;
-  top: 11.7vw;
+  top: calc(var(--achievement-wall-offset) + 11.7vw);
   left: 44.85%;
   width: 14%;
   aspect-ratio: 1;
@@ -695,6 +718,25 @@ a:focus-visible {
     0 2px 6px rgba(18, 14, 11, 0.45),
     inset 0 0 8px rgba(255, 255, 255, 0.2);
   transform: translate(-50%, -50%);
+}
+
+#achievement .achievement-copy {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  right: var(--page-padding);
+  left: var(--page-padding);
+  text-align: center;
+}
+
+#achievement .achievement-copy .section-kicker {
+  margin-bottom: 12px;
+}
+
+#achievement .achievement-copy > p:not(.section-kicker) {
+  max-width: 550px;
+  margin: 14px auto 0;
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .achievement-clock svg {
@@ -727,10 +769,6 @@ a:focus-visible {
 
 #achievement .section-kicker {
   color: rgba(255, 255, 255, 0.78);
-}
-
-#achievement > p:not(.section-kicker) {
-  color: rgba(255, 255, 255, 0.86);
 }
 
 #achievement h2 span {
