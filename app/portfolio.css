@@ -706,6 +706,10 @@ a:focus-visible {
   );
 }
 
+.achievement-wall.is-zoom-covered {
+  visibility: hidden;
+}
+
 .achievement-frame-photo {
   position: absolute;
   z-index: 1;
@@ -773,14 +777,8 @@ a:focus-visible {
   z-index: 1000;
   inset: 0;
   overflow: hidden;
-  background: rgba(2, 7, 16, 0.96);
+  background: transparent;
   cursor: zoom-out;
-  opacity: 0;
-  transition: opacity 350ms ease;
-}
-
-.achievement-zoom-overlay.is-zoomed {
-  opacity: 1;
 }
 
 .achievement-zoom-wall {
@@ -790,7 +788,7 @@ a:focus-visible {
   background: url("/achievement-gallery-wall-user.jpeg") center top / 100% auto
     no-repeat;
   transform-origin: top left;
-  transition: transform 800ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
