@@ -1431,16 +1431,25 @@ export default function Home() {
 
       if (achievementWall) {
         const wallTop = getElementTop(achievementWall);
-        const isMobileViewport = window.matchMedia(
-          "(max-width: 650px)"
-        ).matches;
-        const desktopWallTarget =
-          achievementWall.offsetHeight * 0.155 - viewportHeight * 0.5;
+        const wallRect = achievementWall.getBoundingClientRect();
+        const frameBounds = Array.from(
+          achievementWall.querySelectorAll<HTMLElement>(
+            ".achievement-clock, .achievement-frame-photo, .achievement-frame-hit-area"
+          ),
+          (element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              top: rect.top - wallRect.top,
+              bottom: rect.bottom - wallRect.top,
+            };
+          }
+        );
+        const frameTop = Math.min(...frameBounds.map((bounds) => bounds.top));
+        const frameBottom = Math.max(
+          ...frameBounds.map((bounds) => bounds.bottom)
+        );
         stops.push({
-          top: isMobileViewport
-            ? wallTop +
-              (achievementWall.offsetHeight - viewportHeight) / 2
-            : wallTop + desktopWallTarget,
+          top: wallTop + (frameTop + frameBottom - viewportHeight) / 2,
           pauseMs: 5000,
           waitForNext: true,
         });
