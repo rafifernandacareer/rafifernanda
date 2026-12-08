@@ -253,6 +253,11 @@ export default function Home() {
     if (!achievementZoom || achievementZoom.phase === "closing") return;
 
     const previousOverflow = document.body.style.overflow;
+    const root = document.documentElement;
+    const previousRootOverflow = root.style.overflow;
+    const previousScrollbarGutter = root.style.scrollbarGutter;
+    root.style.scrollbarGutter = "stable";
+    root.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -266,6 +271,8 @@ export default function Home() {
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousRootOverflow;
+      root.style.scrollbarGutter = previousScrollbarGutter;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [Boolean(achievementZoom)]);
