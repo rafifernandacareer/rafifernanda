@@ -1442,6 +1442,7 @@ export default function Home() {
               (achievementWall.offsetHeight - viewportHeight) / 2
             : wallTop + desktopWallTarget,
           pauseMs: 5000,
+          waitForNext: true,
         });
       }
 
