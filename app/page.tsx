@@ -121,7 +121,7 @@ function AchievementClock() {
   const hours = localTime?.getHours() ?? 0;
   const secondAngle = seconds * 6;
   const minuteAngle = (minutes + seconds / 60) * 6;
-  const hourAngle = ((hours % 12) + minutes / 60 + seconds / 3600) * 30;
+  const hourAngle = ((hours % 12) + minutes / 60) * 30;
 
   return (
     <div
@@ -141,22 +141,8 @@ function AchievementClock() {
             <stop offset="100%" stopColor="#d2c7a9" />
           </radialGradient>
         </defs>
-        <circle
-          cx="100"
-          cy="100"
-          r="96"
-          fill="url(#achievement-clock-face)"
-          stroke="#594a37"
-          strokeWidth="5"
-        />
-        <circle
-          cx="100"
-          cy="100"
-          r="89"
-          fill="none"
-          stroke="#b6a887"
-          strokeWidth="1.5"
-        />
+        <circle cx="100" cy="100" r="96" fill="url(#achievement-clock-face)" stroke="#594a37" strokeWidth="5" />
+        <circle cx="100" cy="100" r="89" fill="none" stroke="#b6a887" strokeWidth="1.5" />
         {Array.from({ length: 60 }, (_, index) => {
           const isHourMark = index % 5 === 0;
 
@@ -177,11 +163,10 @@ function AchievementClock() {
           const angle = (index * Math.PI) / 6;
           const x = 100 + 63 * Math.sin(angle);
           const y = 100 - 63 * Math.cos(angle);
-          const numeral = index === 0 ? 12 : index;
 
           return (
             <text
-              key={numeral}
+              key={index}
               x={Number(x.toFixed(3))}
               y={Number(y.toFixed(3))}
               fill="#30291f"
@@ -191,40 +176,13 @@ function AchievementClock() {
               textAnchor="middle"
               dominantBaseline="central"
             >
-              {numeral}
+              {index === 0 ? 12 : index}
             </text>
           );
         })}
-        <line
-          x1="100"
-          y1="103"
-          x2="100"
-          y2="59"
-          stroke="#30291f"
-          strokeLinecap="round"
-          strokeWidth="6"
-          transform={`rotate(${hourAngle} 100 100)`}
-        />
-        <line
-          x1="100"
-          y1="105"
-          x2="100"
-          y2="37"
-          stroke="#30291f"
-          strokeLinecap="round"
-          strokeWidth="3.5"
-          transform={`rotate(${minuteAngle} 100 100)`}
-        />
-        <line
-          x1="100"
-          y1="115"
-          x2="100"
-          y2="27"
-          stroke="#8f4936"
-          strokeLinecap="round"
-          strokeWidth="1.5"
-          transform={`rotate(${secondAngle} 100 100)`}
-        />
+        <line x1="100" y1="103" x2="100" y2="59" stroke="#30291f" strokeLinecap="round" strokeWidth="6" transform={`rotate(${hourAngle} 100 100)`} />
+        <line x1="100" y1="105" x2="100" y2="37" stroke="#30291f" strokeLinecap="round" strokeWidth="3.5" transform={`rotate(${minuteAngle} 100 100)`} />
+        <line x1="100" y1="115" x2="100" y2="27" stroke="#8f4936" strokeLinecap="round" strokeWidth="1.5" transform={`rotate(${secondAngle} 100 100)`} />
         <circle cx="100" cy="100" r="5" fill="#40372b" />
       </svg>
     </div>
@@ -2533,8 +2491,9 @@ export default function Home() {
       />
 
       <section className="content-section" id="achievement">
-        <div className="achievement-wall" aria-hidden="true" />
-        <AchievementClock />
+        <div className="achievement-wall">
+          <AchievementClock />
+        </div>
         <div className="achievement-copy">
           <p className="section-kicker">04 / MILESTONES</p>
           <h2>
