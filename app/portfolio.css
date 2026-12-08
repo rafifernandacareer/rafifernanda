@@ -1041,7 +1041,7 @@ a:focus-visible {
 
 .portfolio-media-final-content {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   top: 50%;
   left: 50%;
   display: flex;
