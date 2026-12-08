@@ -716,6 +716,26 @@ a:focus-visible {
   overflow: hidden;
 }
 
+.achievement-frame-hit-area {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.achievement-frame-hit-area:hover {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+}
+
+.achievement-frame-hit-area:focus-visible {
+  border-radius: 2px;
+  outline: 3px solid #fff1b2;
+  outline-offset: 3px;
+}
+
 .achievement-clock {
   position: absolute;
   z-index: 1;
@@ -746,6 +766,89 @@ a:focus-visible {
   max-width: 550px;
   margin: 14px auto 0;
   color: rgba(255, 255, 255, 0.86);
+}
+
+.achievement-photo-dialog {
+  width: min(92vw, 1100px);
+  max-width: 1100px;
+  max-height: 92dvh;
+  padding: clamp(16px, 3vw, 30px);
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  color: #fff;
+  background: #081628;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.achievement-photo-dialog::backdrop {
+  background: rgba(2, 7, 16, 0.86);
+  backdrop-filter: blur(8px);
+}
+
+.achievement-photo-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.achievement-photo-dialog-header h2 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+  line-height: 1.25;
+}
+
+.achievement-photo-dialog-close {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.achievement-photo-dialog-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.achievement-photo-dialog-close:focus-visible {
+  outline: 3px solid #fff1b2;
+  outline-offset: 3px;
+}
+
+.achievement-photo-zoom {
+  position: relative;
+  width: min(100%, 960px);
+  max-height: 72dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #101b2a;
+}
+
+.achievement-photo-zoom-crop,
+.achievement-photo-zoom-source {
+  position: absolute;
+}
+
+.achievement-photo-zoom-crop {
+  inset: 0;
+  overflow: hidden;
+}
+
+.achievement-photo-zoom-source {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
 .achievement-clock svg {

@@ -15,6 +15,73 @@ type Orb = {
   color: string;
 };
 
+type AchievementPhoto = {
+  label: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  src?: string;
+};
+
+const achievementPhotos: AchievementPhoto[] = [
+  { label: "Foto di bingkai sebelah kiri", left: 6.7, top: 25.9, width: 7.8, height: 6.4 },
+  { label: "Foto di bingkai atas kiri", left: 21.8, top: 17.2, width: 8.4, height: 9 },
+  { label: "Foto di bingkai bawah kiri", left: 20.7, top: 32.1, width: 10.4, height: 5.7 },
+  { label: "Foto di bingkai tengah", left: 37.6, top: 25.1, width: 14.5, height: 13.7 },
+  { label: "Foto di bingkai atas tengah", left: 60.3, top: 13.5, width: 10.9, height: 11.3 },
+  { label: "Foto di bingkai hitam bagian atas", left: 60.8, top: 33.4, width: 10.2, height: 4.4 },
+  { label: "Foto di bingkai hitam bagian bawah", left: 60.8, top: 37.9, width: 10.2, height: 5.4 },
+  {
+    label: "Foto proyek konstruksi Rafi Fernanda",
+    left: 81,
+    top: 23,
+    width: 13.4,
+    height: 7.8,
+    src: "/achievement-professional-photo.jpg",
+  },
+];
+
+function AchievementPhotoZoom({ photo }: { photo: AchievementPhoto }) {
+  const aspectRatio = photo.src
+    ? 1066 / 768
+    : (3584 * photo.width) / (4800 * photo.height);
+
+  return (
+    <div
+      className="achievement-photo-zoom"
+      style={{ aspectRatio }}
+    >
+      {photo.src ? (
+        <Image
+          src={photo.src}
+          alt={photo.label}
+          fill
+          sizes="(max-width: 700px) 90vw, 960px"
+          style={{ objectFit: "contain" }}
+        />
+      ) : (
+        <div
+          className="achievement-photo-zoom-crop"
+          role="img"
+          aria-label={photo.label}
+        >
+          <div
+            className="achievement-photo-zoom-source"
+            style={{
+              left: `${(-photo.left / photo.width) * 100}%`,
+              top: `${(-photo.top / photo.height) * 100}%`,
+              width: `${10000 / photo.width}%`,
+              height: `${10000 / photo.height}%`,
+              backgroundImage: 'url("/achievement-gallery-wall-user.jpeg")',
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 const toolkitSkills = [
   {
     name: "Photoshop",
@@ -192,6 +259,16 @@ function AchievementClock() {
 export default function Home() {
   const fieldRef = useRef<HTMLDivElement>(null);
   const skillNavigationRef = useRef<(() => void) | null>(null);
+  const achievementPhotoDialogRef = useRef<HTMLDialogElement>(null);
+  const [activeAchievementPhoto, setActiveAchievementPhoto] =
+    useState<AchievementPhoto | null>(null);
+
+  useEffect(() => {
+    if (!activeAchievementPhoto) return;
+
+    const dialog = achievementPhotoDialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, [activeAchievementPhoto]);
 
   useEffect(() => {
     const field = fieldRef.current;
@@ -2501,6 +2578,21 @@ export default function Home() {
               style={{ objectFit: "cover" }}
             />
           </div>
+          {achievementPhotos.map((photo) => (
+            <button
+              className="achievement-frame-hit-area"
+              type="button"
+              key={photo.label}
+              aria-label={`Perbesar foto: ${photo.label}`}
+              style={{
+                left: `${photo.left}%`,
+                top: `${photo.top}%`,
+                width: `${photo.width}%`,
+                height: `${photo.height}%`,
+              }}
+              onClick={() => setActiveAchievementPhoto(photo)}
+            />
+          ))}
           <AchievementClock />
         </div>
         <div className="achievement-copy">
@@ -2513,6 +2605,37 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      <dialog
+        className="achievement-photo-dialog"
+        ref={achievementPhotoDialogRef}
+        aria-labelledby="achievement-photo-dialog-title"
+        onClose={() => setActiveAchievementPhoto(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            event.currentTarget.close();
+          }
+        }}
+      >
+        {activeAchievementPhoto && (
+          <>
+            <div className="achievement-photo-dialog-header">
+              <h2 id="achievement-photo-dialog-title">
+                {activeAchievementPhoto.label}
+              </h2>
+              <button
+                className="achievement-photo-dialog-close"
+                type="button"
+                aria-label="Tutup foto"
+                onClick={() => achievementPhotoDialogRef.current?.close()}
+              >
+                ×
+              </button>
+            </div>
+            <AchievementPhotoZoom photo={activeAchievementPhoto} />
+          </>
+        )}
+      </dialog>
 
       <section className="content-section" id="contact">
         <p className="section-kicker">05 / SAY HELLO</p>
