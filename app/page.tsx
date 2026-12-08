@@ -288,10 +288,7 @@ export default function Home() {
     if (!wall) return;
 
     const rect = wall.getBoundingClientRect();
-    const scale = Math.max(
-      window.innerWidth / (rect.width * (photo.width / 100)),
-      window.innerHeight / (rect.height * (photo.height / 100))
-    );
+    const scale = 2.2;
     const photoCenterX = rect.width * ((photo.left + photo.width / 2) / 100);
     const photoCenterY = rect.height * ((photo.top + photo.height / 2) / 100);
     const translateX = window.innerWidth / 2 - rect.left - scale * photoCenterX;
