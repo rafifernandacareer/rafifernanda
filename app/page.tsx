@@ -139,17 +139,13 @@ const toolkitSkills = [
   { name: "Business Managing", mark: "BM", icon: "business-managing", rating: 5, isAdobe: false, row: 6 },
 ] as const;
 
-function AchievementClock() {
-  const [localTime, setLocalTime] = useState<Date | null>(null);
-
-  useEffect(() => {
-    const updateTime = () => setLocalTime(new Date());
-    updateTime();
-    const intervalId = window.setInterval(updateTime, 1000);
-
-    return () => window.clearInterval(intervalId);
-  }, []);
-
+function AchievementClock({
+  localTime,
+  gradientId,
+}: {
+  localTime: Date | null;
+  gradientId: string;
+}) {
   const seconds = localTime?.getSeconds() ?? 0;
   const minutes = localTime?.getMinutes() ?? 0;
   const hours = localTime?.getHours() ?? 0;
@@ -169,13 +165,13 @@ function AchievementClock() {
     >
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <defs>
-          <radialGradient id="achievement-clock-face" cx="34%" cy="25%" r="78%">
+          <radialGradient id={gradientId} cx="34%" cy="25%" r="78%">
             <stop offset="0%" stopColor="#f3eedc" />
             <stop offset="72%" stopColor="#e7e1ca" />
             <stop offset="100%" stopColor="#d2c7a9" />
           </radialGradient>
         </defs>
-        <circle cx="100" cy="100" r="96" fill="url(#achievement-clock-face)" stroke="#594a37" strokeWidth="5" />
+        <circle cx="100" cy="100" r="96" fill={`url(#${gradientId})`} stroke="#594a37" strokeWidth="5" />
         <circle cx="100" cy="100" r="89" fill="none" stroke="#b6a887" strokeWidth="1.5" />
         {Array.from({ length: 60 }, (_, index) => {
           const isHourMark = index % 5 === 0;
@@ -229,8 +225,18 @@ export default function Home() {
   const achievementWallRef = useRef<HTMLDivElement>(null);
   const achievementZoomLayerRef = useRef<HTMLDivElement>(null);
   const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [achievementClockTime, setAchievementClockTime] =
+    useState<Date | null>(null);
   const [achievementZoom, setAchievementZoom] =
     useState<AchievementZoom | null>(null);
+
+  useEffect(() => {
+    const updateTime = () => setAchievementClockTime(new Date());
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     if (achievementZoom?.phase !== "opening") return;
@@ -271,7 +277,7 @@ export default function Home() {
 
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
-      : 850;
+      : 1000;
     const timeoutId = window.setTimeout(() => {
       setAchievementZoom(null);
       achievementFrameTriggerRef.current?.focus();
@@ -2636,7 +2642,10 @@ export default function Home() {
               }
             />
           ))}
-          <AchievementClock />
+          <AchievementClock
+            localTime={achievementClockTime}
+            gradientId="achievement-clock-face"
+          />
         </div>
         <div className="achievement-copy">
           <p className="section-kicker">04 / MILESTONES</p>
@@ -2697,6 +2706,10 @@ export default function Home() {
                 style={{ objectFit: "cover" }}
               />
             </div>
+            <AchievementClock
+              localTime={achievementClockTime}
+              gradientId="achievement-clock-face-zoom"
+            />
           </div>
         </div>
       )}
