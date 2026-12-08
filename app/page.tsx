@@ -29,6 +29,7 @@ type AchievementZoom = {
   phase: "opening" | "open" | "closing";
   origin: { left: number; top: number; width: number; height: number };
   transform: string;
+  sectionTransform: string | null;
 };
 
 const achievementPhotos: AchievementPhoto[] = [
@@ -320,6 +321,16 @@ export default function Home() {
       -rect.top,
       Math.max(minTranslateY, desiredTranslateY)
     );
+    const section = wall.parentElement;
+    const sectionRect = section?.getBoundingClientRect();
+    const sectionTransform =
+      sectionRect && window.matchMedia("(max-width: 650px)").matches
+        ? `translate3d(${
+            translateX + (1 - scale) * (rect.left - sectionRect.left)
+          }px, ${
+            translateY + (1 - scale) * (rect.top - sectionRect.top)
+          }px, 0) scale(${scale})`
+        : null;
 
     achievementFrameTriggerRef.current = trigger;
     setAchievementZoom({
@@ -332,6 +343,7 @@ export default function Home() {
         height: rect.height,
       },
       transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
+      sectionTransform,
     });
   };
 
@@ -2632,7 +2644,16 @@ export default function Home() {
         aria-hidden="true"
       />
 
-      <section className="content-section" id="achievement">
+      <section
+        className="content-section"
+        id="achievement"
+        style={{
+          transform:
+            achievementZoom?.phase === "open"
+              ? achievementZoom.sectionTransform ?? undefined
+              : undefined,
+        }}
+      >
         <div className="achievement-wall" ref={achievementWallRef}>
           <div className="achievement-frame-photo">
             <Image

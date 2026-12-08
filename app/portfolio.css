@@ -817,7 +817,8 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .achievement-zoom-overlay,
-  .achievement-zoom-wall {
+  .achievement-zoom-wall,
+  #achievement {
     transition: none;
   }
 }
@@ -2198,7 +2199,16 @@ a:focus-visible {
     --achievement-wall-offset: clamp(160px, 27svh, 228px);
 
     min-height: 100svh;
-    background: #071426;
+    background: linear-gradient(
+      to bottom,
+      #071426 0,
+      #0b1d2d calc(var(--achievement-wall-offset) * 0.7),
+      #1d2e35 calc(var(--achievement-wall-offset) + 5.3vw),
+      #1d2e35 calc(var(--achievement-wall-offset) + 14svh),
+      #071426 calc(var(--achievement-wall-offset) + 20svh)
+    );
+    transform-origin: top left;
+    transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   #achievement .achievement-wall {
@@ -2207,6 +2217,18 @@ a:focus-visible {
       calc((100svh - var(--achievement-wall-offset)) * 0.746667)
     );
     margin-inline: auto;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 15%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 15%,
+      #000 100%
+    );
   }
 
   #achievement .achievement-copy {
