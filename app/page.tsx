@@ -140,12 +140,20 @@ const toolkitSkills = [
 ] as const;
 
 function AchievementClock({
-  localTime,
   gradientId,
 }: {
-  localTime: Date | null;
   gradientId: string;
 }) {
+  const [localTime, setLocalTime] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const updateTime = () => setLocalTime(new Date());
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   const seconds = localTime?.getSeconds() ?? 0;
   const minutes = localTime?.getMinutes() ?? 0;
   const hours = localTime?.getHours() ?? 0;
@@ -225,18 +233,8 @@ export default function Home() {
   const achievementWallRef = useRef<HTMLDivElement>(null);
   const achievementZoomLayerRef = useRef<HTMLDivElement>(null);
   const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [achievementClockTime, setAchievementClockTime] =
-    useState<Date | null>(null);
   const [achievementZoom, setAchievementZoom] =
     useState<AchievementZoom | null>(null);
-
-  useEffect(() => {
-    const updateTime = () => setAchievementClockTime(new Date());
-    updateTime();
-    const intervalId = window.setInterval(updateTime, 1000);
-
-    return () => window.clearInterval(intervalId);
-  }, []);
 
   useEffect(() => {
     if (achievementZoom?.phase !== "opening") return;
@@ -2642,10 +2640,7 @@ export default function Home() {
               }
             />
           ))}
-          <AchievementClock
-            localTime={achievementClockTime}
-            gradientId="achievement-clock-face"
-          />
+          <AchievementClock gradientId="achievement-clock-face" />
         </div>
         <div className="achievement-copy">
           <p className="section-kicker">04 / MILESTONES</p>
@@ -2706,10 +2701,7 @@ export default function Home() {
                 style={{ objectFit: "cover" }}
               />
             </div>
-            <AchievementClock
-              localTime={achievementClockTime}
-              gradientId="achievement-clock-face-zoom"
-            />
+            <AchievementClock gradientId="achievement-clock-face-zoom" />
           </div>
         </div>
       )}
