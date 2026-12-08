@@ -2610,10 +2610,7 @@ export default function Home() {
       />
 
       <section className="content-section" id="achievement">
-        <div
-          className={`achievement-wall${achievementZoom ? " is-zoom-covered" : ""}`}
-          ref={achievementWallRef}
-        >
+        <div className="achievement-wall" ref={achievementWallRef}>
           <div className="achievement-frame-photo">
             <Image
               src="/achievement-professional-photo.jpg"

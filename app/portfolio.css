@@ -706,10 +706,6 @@ a:focus-visible {
   );
 }
 
-.achievement-wall.is-zoom-covered {
-  visibility: hidden;
-}
-
 .achievement-frame-photo {
   position: absolute;
   z-index: 1;
