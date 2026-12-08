@@ -1430,10 +1430,17 @@ export default function Home() {
       }
 
       if (achievementWall) {
+        const wallTop = getElementTop(achievementWall);
+        const isMobileViewport = window.matchMedia(
+          "(max-width: 650px)"
+        ).matches;
+        const desktopWallTarget =
+          achievementWall.offsetHeight * 0.19 - viewportHeight * 0.5;
         stops.push({
-          top:
-            getElementTop(achievementWall) +
-            (achievementWall.offsetHeight - viewportHeight) / 2,
+          top: isMobileViewport
+            ? wallTop +
+              (achievementWall.offsetHeight - viewportHeight) / 2
+            : wallTop + desktopWallTarget,
           pauseMs: 5000,
         });
       }
