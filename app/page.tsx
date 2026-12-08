@@ -1431,16 +1431,10 @@ export default function Home() {
 
       if (achievementWall) {
         const wallTop = getElementTop(achievementWall);
-        const isMobileViewport = window.matchMedia(
-          "(max-width: 650px)"
-        ).matches;
-        const desktopWallTarget =
-          achievementWall.offsetHeight * 0.155 - viewportHeight * 0.5;
         stops.push({
-          top: isMobileViewport
-            ? wallTop +
-              (achievementWall.offsetHeight - viewportHeight) / 2
-            : wallTop + desktopWallTarget,
+          top:
+            wallTop +
+            (achievementWall.offsetHeight - viewportHeight) / 2,
           pauseMs: 5000,
         });
       }
