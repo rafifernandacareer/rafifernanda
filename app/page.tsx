@@ -1435,7 +1435,7 @@ export default function Home() {
           "(max-width: 650px)"
         ).matches;
         const desktopWallTarget =
-          achievementWall.offsetHeight * 0.19 - viewportHeight * 0.5;
+          achievementWall.offsetHeight * 0.155 - viewportHeight * 0.5;
         stops.push({
           top: isMobileViewport
             ? wallTop +
