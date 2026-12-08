@@ -264,7 +264,7 @@ export default function Home() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [Boolean(achievementZoom && achievementZoom.phase !== "closing")]);
+  }, [Boolean(achievementZoom)]);
 
   useEffect(() => {
     if (achievementZoom?.phase !== "closing") return;
@@ -2657,14 +2657,14 @@ export default function Home() {
           aria-modal="true"
           aria-label={`Foto diperbesar: ${achievementZoom.photo.label}. Klik atau tekan Escape untuk kembali.`}
           tabIndex={-1}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
               setAchievementZoom((current) =>
                 current ? { ...current, phase: "closing" } : current
               );
-          }
-        }}
-        onTransitionEnd={(event) => {
+            }
+          }}
+          onTransitionEnd={(event) => {
             if (
               event.target === event.currentTarget.firstElementChild &&
               event.propertyName === "transform" &&
@@ -2674,7 +2674,7 @@ export default function Home() {
               achievementFrameTriggerRef.current?.focus();
             }
           }}
-      >
+        >
           <div
             className="achievement-zoom-wall"
             style={{
@@ -2688,14 +2688,15 @@ export default function Home() {
                   : "none",
             }}
           >
-            <Image
-              className="achievement-zoom-wall-photo"
-              src="/achievement-professional-photo.jpg"
-              alt=""
-              fill
-              sizes="100vw"
-              style={{ objectFit: "cover" }}
-            />
+            <div className="achievement-zoom-wall-photo">
+              <Image
+                src="/achievement-professional-photo.jpg"
+                alt=""
+                fill
+                sizes="100vw"
+                style={{ objectFit: "cover" }}
+              />
+            </div>
           </div>
         </div>
       )}
