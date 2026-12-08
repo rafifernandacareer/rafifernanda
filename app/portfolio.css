@@ -2195,8 +2195,18 @@ a:focus-visible {
   }
 
   #achievement {
+    --achievement-wall-offset: clamp(160px, 27svh, 228px);
+
     min-height: 100svh;
     background: #071426;
+  }
+
+  #achievement .achievement-wall {
+    width: min(
+      100%,
+      calc((100svh - var(--achievement-wall-offset)) * 0.746667)
+    );
+    margin-inline: auto;
   }
 
   #achievement .achievement-copy {
