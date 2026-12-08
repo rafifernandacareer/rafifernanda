@@ -24,6 +24,13 @@ type AchievementPhoto = {
   src?: string;
 };
 
+type AchievementZoom = {
+  photo: AchievementPhoto;
+  phase: "opening" | "open" | "closing";
+  origin: { left: number; top: number; width: number; height: number };
+  transform: string;
+};
+
 const achievementPhotos: AchievementPhoto[] = [
   { label: "Foto di bingkai sebelah kiri", left: 6.7, top: 25.9, width: 7.8, height: 6.4 },
   { label: "Foto di bingkai atas kiri", left: 21.8, top: 17.2, width: 8.4, height: 9 },
@@ -41,46 +48,6 @@ const achievementPhotos: AchievementPhoto[] = [
     src: "/achievement-professional-photo.jpg",
   },
 ];
-
-function AchievementPhotoZoom({ photo }: { photo: AchievementPhoto }) {
-  const aspectRatio = photo.src
-    ? 1066 / 768
-    : (3584 * photo.width) / (4800 * photo.height);
-
-  return (
-    <div
-      className="achievement-photo-zoom"
-      style={{ aspectRatio }}
-    >
-      {photo.src ? (
-        <Image
-          src={photo.src}
-          alt={photo.label}
-          fill
-          sizes="(max-width: 700px) 90vw, 960px"
-          style={{ objectFit: "contain" }}
-        />
-      ) : (
-        <div
-          className="achievement-photo-zoom-crop"
-          role="img"
-          aria-label={photo.label}
-        >
-          <div
-            className="achievement-photo-zoom-source"
-            style={{
-              left: `${(-photo.left / photo.width) * 100}%`,
-              top: `${(-photo.top / photo.height) * 100}%`,
-              width: `${10000 / photo.width}%`,
-              height: `${10000 / photo.height}%`,
-              backgroundImage: 'url("/achievement-gallery-wall-user.jpeg")',
-            }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
 
 const toolkitSkills = [
   {
@@ -259,16 +226,90 @@ function AchievementClock() {
 export default function Home() {
   const fieldRef = useRef<HTMLDivElement>(null);
   const skillNavigationRef = useRef<(() => void) | null>(null);
-  const achievementPhotoDialogRef = useRef<HTMLDialogElement>(null);
-  const [activeAchievementPhoto, setActiveAchievementPhoto] =
-    useState<AchievementPhoto | null>(null);
+  const achievementWallRef = useRef<HTMLDivElement>(null);
+  const achievementZoomLayerRef = useRef<HTMLDivElement>(null);
+  const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [achievementZoom, setAchievementZoom] =
+    useState<AchievementZoom | null>(null);
 
   useEffect(() => {
-    if (!activeAchievementPhoto) return;
+    if (achievementZoom?.phase !== "opening") return;
 
-    const dialog = achievementPhotoDialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, [activeAchievementPhoto]);
+    const frameId = window.requestAnimationFrame(() => {
+      setAchievementZoom((current) =>
+        current?.phase === "opening" ? { ...current, phase: "open" } : current
+      );
+      achievementZoomLayerRef.current?.focus();
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [achievementZoom?.phase]);
+
+  useEffect(() => {
+    if (!achievementZoom || achievementZoom.phase === "closing") return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAchievementZoom((current) =>
+          current ? { ...current, phase: "closing" } : current
+        );
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [Boolean(achievementZoom && achievementZoom.phase !== "closing")]);
+
+  useEffect(() => {
+    if (achievementZoom?.phase !== "closing") return;
+
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 850;
+    const timeoutId = window.setTimeout(() => {
+      setAchievementZoom(null);
+      achievementFrameTriggerRef.current?.focus();
+    }, duration);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [achievementZoom?.phase]);
+
+  const zoomToAchievementPhoto = (
+    photo: AchievementPhoto,
+    trigger: HTMLButtonElement
+  ) => {
+    const wall = achievementWallRef.current;
+    if (!wall) return;
+
+    const rect = wall.getBoundingClientRect();
+    const scale = Math.max(
+      window.innerWidth / (rect.width * (photo.width / 100)),
+      window.innerHeight / (rect.height * (photo.height / 100))
+    );
+    const photoCenterX = rect.width * ((photo.left + photo.width / 2) / 100);
+    const photoCenterY = rect.height * ((photo.top + photo.height / 2) / 100);
+    const translateX = window.innerWidth / 2 - rect.left - scale * photoCenterX;
+    const translateY = window.innerHeight / 2 - rect.top - scale * photoCenterY;
+
+    achievementFrameTriggerRef.current = trigger;
+    setAchievementZoom({
+      photo,
+      phase: "opening",
+      origin: {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      },
+      transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
+    });
+  };
 
   useEffect(() => {
     const field = fieldRef.current;
@@ -2568,7 +2609,7 @@ export default function Home() {
       />
 
       <section className="content-section" id="achievement">
-        <div className="achievement-wall">
+        <div className="achievement-wall" ref={achievementWallRef}>
           <div className="achievement-frame-photo">
             <Image
               src="/achievement-professional-photo.jpg"
@@ -2590,7 +2631,9 @@ export default function Home() {
                 width: `${photo.width}%`,
                 height: `${photo.height}%`,
               }}
-              onClick={() => setActiveAchievementPhoto(photo)}
+              onClick={(event) =>
+                zoomToAchievementPhoto(photo, event.currentTarget)
+              }
             />
           ))}
           <AchievementClock />
@@ -2606,36 +2649,56 @@ export default function Home() {
         </div>
       </section>
 
-      <dialog
-        className="achievement-photo-dialog"
-        ref={achievementPhotoDialogRef}
-        aria-labelledby="achievement-photo-dialog-title"
-        onClose={() => setActiveAchievementPhoto(null)}
+      {achievementZoom && (
+        <div
+          className={`achievement-zoom-overlay${achievementZoom.phase === "open" ? " is-zoomed" : ""}`}
+          ref={achievementZoomLayerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto diperbesar: ${achievementZoom.photo.label}. Klik atau tekan Escape untuk kembali.`}
+          tabIndex={-1}
         onClick={(event) => {
           if (event.target === event.currentTarget) {
-            event.currentTarget.close();
+              setAchievementZoom((current) =>
+                current ? { ...current, phase: "closing" } : current
+              );
           }
         }}
+        onTransitionEnd={(event) => {
+            if (
+              event.target === event.currentTarget.firstElementChild &&
+              event.propertyName === "transform" &&
+              achievementZoom.phase === "closing"
+            ) {
+              setAchievementZoom(null);
+              achievementFrameTriggerRef.current?.focus();
+            }
+          }}
       >
-        {activeAchievementPhoto && (
-          <>
-            <div className="achievement-photo-dialog-header">
-              <h2 id="achievement-photo-dialog-title">
-                {activeAchievementPhoto.label}
-              </h2>
-              <button
-                className="achievement-photo-dialog-close"
-                type="button"
-                aria-label="Tutup foto"
-                onClick={() => achievementPhotoDialogRef.current?.close()}
-              >
-                ×
-              </button>
-            </div>
-            <AchievementPhotoZoom photo={activeAchievementPhoto} />
-          </>
-        )}
-      </dialog>
+          <div
+            className="achievement-zoom-wall"
+            style={{
+              left: `${achievementZoom.origin.left}px`,
+              top: `${achievementZoom.origin.top}px`,
+              width: `${achievementZoom.origin.width}px`,
+              height: `${achievementZoom.origin.height}px`,
+              transform:
+                achievementZoom.phase === "open"
+                  ? achievementZoom.transform
+                  : "none",
+            }}
+          >
+            <Image
+              className="achievement-zoom-wall-photo"
+              src="/achievement-professional-photo.jpg"
+              alt=""
+              fill
+              sizes="100vw"
+              style={{ objectFit: "cover" }}
+            />
+          </div>
+        </div>
+      )}
 
       <section className="content-section" id="contact">
         <p className="section-kicker">05 / SAY HELLO</p>
