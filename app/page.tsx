@@ -1412,7 +1412,6 @@ export default function Home() {
             {
               top: toolkitStops.entryStart + viewportHeight * 0.42,
               pauseMs: 5000,
-              waitForNext: true,
             },
             { top: toolkitStops.toolsPage, pauseMs: 5500 },
             { top: toolkitStops.skillsPage, pauseMs: 5500 }
