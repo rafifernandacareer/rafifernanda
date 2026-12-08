@@ -706,6 +706,16 @@ a:focus-visible {
   );
 }
 
+.achievement-frame-photo {
+  position: absolute;
+  z-index: 1;
+  top: 23%;
+  left: 81%;
+  width: 13.4%;
+  height: 7.8%;
+  overflow: hidden;
+}
+
 .achievement-clock {
   position: absolute;
   z-index: 1;

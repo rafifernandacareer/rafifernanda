@@ -2492,6 +2492,15 @@ export default function Home() {
 
       <section className="content-section" id="achievement">
         <div className="achievement-wall">
+          <div className="achievement-frame-photo">
+            <Image
+              src="/achievement-professional-photo.jpg"
+              alt="Rafi Fernanda's construction-site model at a competition"
+              fill
+              sizes="14vw"
+              style={{ objectFit: "cover" }}
+            />
+          </div>
           <AchievementClock />
         </div>
         <div className="achievement-copy">
