@@ -292,11 +292,27 @@ export default function Home() {
     if (!wall) return;
 
     const rect = wall.getBoundingClientRect();
-    const scale = 2.2;
+    const scale = Math.max(
+      2.2,
+      window.innerWidth / rect.width,
+      window.innerHeight / rect.height
+    );
     const photoCenterX = rect.width * ((photo.left + photo.width / 2) / 100);
     const photoCenterY = rect.height * ((photo.top + photo.height / 2) / 100);
-    const translateX = window.innerWidth / 2 - rect.left - scale * photoCenterX;
-    const translateY = window.innerHeight / 2 - rect.top - scale * photoCenterY;
+    const desiredTranslateX =
+      window.innerWidth / 2 - rect.left - scale * photoCenterX;
+    const desiredTranslateY =
+      window.innerHeight / 2 - rect.top - scale * photoCenterY;
+    const minTranslateX = window.innerWidth - rect.left - scale * rect.width;
+    const minTranslateY = window.innerHeight - rect.top - scale * rect.height;
+    const translateX = Math.min(
+      -rect.left,
+      Math.max(minTranslateX, desiredTranslateX)
+    );
+    const translateY = Math.min(
+      -rect.top,
+      Math.max(minTranslateY, desiredTranslateY)
+    );
 
     achievementFrameTriggerRef.current = trigger;
     setAchievementZoom({
