@@ -373,8 +373,6 @@ export default function Home() {
       pageRoot?.querySelector<HTMLElement>("#achievement .achievement-copy");
     const achievementWall =
       pageRoot?.querySelector<HTMLElement>("#achievement .achievement-wall");
-    const contactSection =
-      pageRoot?.querySelector<HTMLElement>("#contact");
     const portfolioSkillsGrid =
       portfolioSection?.querySelector<HTMLElement>(".portfolio-skills-grid");
     const portfolioSkillItems =
@@ -509,9 +507,7 @@ export default function Home() {
       "#002069",
     ];
 
-    const navItems = hero.querySelectorAll<HTMLElement>(
-      ".nav-links a, .nav-contact"
-    );
+    const navItems = hero.querySelectorAll<HTMLElement>(".nav-links a");
     const introductionLinks = hero.querySelectorAll<HTMLAnchorElement>(
       'a[href="#about"]'
     );
@@ -1454,13 +1450,6 @@ export default function Home() {
         });
       }
 
-      if (contactSection) {
-        stops.push({
-          top: getElementTop(contactSection),
-          pauseMs: 5000,
-        });
-      }
-
       stops.push({
         top: Math.max(
           0,
@@ -2231,9 +2220,6 @@ export default function Home() {
             <a href="#achievement">Achievement</a>
           </nav>
 
-          <a className="nav-contact" href="#contact">
-            Let&apos;s talk <span>↗</span>
-          </a>
         </header>
 
         <div className="hero-content">
@@ -2763,37 +2749,6 @@ export default function Home() {
         </div>
       )}
 
-      <section className="content-section" id="contact">
-        <p className="section-kicker">05 / SAY HELLO</p>
-        <h2>
-          Let&apos;s create something<span>.</span>
-        </h2>
-        <p>
-          Tambahkan email atau kontak profesionalmu di bagian ini.
-        </p>
-
-        <a
-          className="button-primary contact-button"
-          href="mailto:hello@example.com"
-        >
-          Get in touch <span>↗</span>
-        </a>
-      </section>
-
-      <footer className="site-footer">
-        <a className="brand" href="#home">
-          <Image
-            className="brand-logo"
-            src="/rf-monogram-black.png"
-            alt=""
-            width={128}
-            height={128}
-          />
-          <span>Rafi Fernanda</span>
-        </a>
-
-        <span>Designed with curiosity © 2026</span>
-      </footer>
     </main>
   );
 }

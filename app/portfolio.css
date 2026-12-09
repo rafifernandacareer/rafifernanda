@@ -270,8 +270,7 @@ a:focus-visible {
   gap: clamp(16px, 2.5vw, 34px);
 }
 
-.nav-links a,
-.nav-contact {
+.nav-links a {
   font-size: 12px;
   font-weight: 600;
   color: #505050;
@@ -279,54 +278,8 @@ a:focus-visible {
 }
 
 .nav-links a:hover,
-.nav-contact:hover,
-.nav-links a:focus-visible,
-.nav-contact:focus-visible {
+.nav-links a:focus-visible {
   color: var(--hover-color, var(--accent));
-}
-
-.nav-contact {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 17px;
-  border: 1px solid rgba(25, 25, 25, 0.1);
-  border-radius: 100px;
-  background: rgba(255, 255, 255, 0.84);
-  color: #202020;
-  white-space: nowrap;
-  transition:
-    color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    background 180ms ease;
-}
-
-.nav-contact:hover,
-.nav-contact:focus-visible,
-.nav-contact:active {
-  border-color: transparent;
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    conic-gradient(
-        from var(--orb-glow-angle),
-        #00afaa,
-        #63c345,
-        #ffd101,
-        #e02418,
-        #843274,
-        #002069,
-        #00afaa
-      )
-      border-box;
-  animation:
-    orb-border-spin 5s linear infinite,
-    orb-border-glow 5s linear infinite;
-}
-
-.nav-contact span {
-  color: var(--accent);
-  font-size: 16px;
 }
 
 @property --orb-glow-angle {
@@ -1960,27 +1913,6 @@ a:focus-visible {
   line-height: 1.9;
 }
 
-.contact-button {
-  margin-top: 30px;
-}
-
-/* FOOTER */
-
-.site-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 28px var(--page-padding);
-  border-top: 1px solid var(--border);
-  background: #fff;
-}
-
-.site-footer > span {
-  color: #888;
-  font-size: 11px;
-}
-
 /* TABLET */
 
 @media (max-width: 900px) {
@@ -1998,10 +1930,6 @@ a:focus-visible {
 
   .brand {
     font-size: 13px;
-  }
-
-  .nav-contact {
-    padding: 10px 13px;
   }
 
   .hero h1 {
@@ -2074,12 +2002,6 @@ a:focus-visible {
 
   .nav-links a {
     flex-shrink: 0;
-    font-size: 11px;
-  }
-
-  .nav-contact {
-    gap: 7px;
-    padding: 9px 12px;
     font-size: 11px;
   }
 
@@ -2243,13 +2165,6 @@ a:focus-visible {
 
   #achievement .achievement-copy {
     top: 24px;
-  }
-
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    padding-top: 24px;
-    padding-bottom: 24px;
   }
 
   .glass-orb {
@@ -2486,8 +2401,7 @@ a:focus-visible {
 
   .button-primary,
   .button-secondary,
-  .nav-links a,
-  .nav-contact {
+  .nav-links a {
     transition: none;
   }
 }
