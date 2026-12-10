@@ -1636,6 +1636,12 @@ export default function Home() {
       updateScrollStepControls();
       if (video.ended) video.currentTime = 0;
 
+      const handleVideoEnded = () => {
+        video.removeEventListener("ended", handleVideoEnded);
+      };
+
+      video.addEventListener("ended", handleVideoEnded, { once: true });
+
       void video.play().catch((error: unknown) => {
         if (
           error instanceof DOMException &&
