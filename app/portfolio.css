@@ -665,6 +665,27 @@ a:focus-visible {
   );
 }
 
+.achievement-transition-video {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  object-fit: fill;
+  transform: scaleX(0.94);
+  transform-origin: center;
+}
+
+.achievement-wall.is-book-transition-active .achievement-transition-video {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .achievement-frame-photo {
   position: absolute;
   z-index: 1;

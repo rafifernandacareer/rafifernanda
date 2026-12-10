@@ -234,6 +234,7 @@ export default function Home() {
   const achievementWallRef = useRef<HTMLDivElement>(null);
   const achievementZoomLayerRef = useRef<HTMLDivElement>(null);
   const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const bookTransitionVideoRef = useRef<HTMLVideoElement>(null);
   const [achievementZoom, setAchievementZoom] =
     useState<AchievementZoom | null>(null);
 
@@ -430,6 +431,9 @@ export default function Home() {
     let autoplayScrollAnimationFrame = 0;
     let autoplayPauseTimeout: number | null = null;
     let isAutoplayScrollRunning = false;
+    let isBookTransitionActive = false;
+    let isBookTransitionReversing = false;
+    let bookTransitionReverseFrame = 0;
     let toolkitScrollMode: "idle" | "transitioning" = "idle";
     let toolkitScrollStep = 0;
     let toolkitScrollAnimationFrame = 0;
@@ -1326,6 +1330,17 @@ export default function Home() {
 
     function handleScroll() {
       const currentScrollY = window.scrollY;
+      if (isBookTransitionActive) {
+        const wallBottomStop = getAchievementWallBottomStop();
+        const hideThreshold = Math.max(24, window.innerHeight * 0.06);
+        if (
+          wallBottomStop === null ||
+          Math.abs(currentScrollY - wallBottomStop) > hideThreshold
+        ) {
+          stopBookTransitionVideo();
+        }
+      }
+
       if (currentScrollY !== lastScrollY) {
         scrollDirection = currentScrollY < lastScrollY ? -1 : 1;
         lastScrollY = currentScrollY;
@@ -1443,11 +1458,20 @@ export default function Home() {
         const frameBottom = Math.max(
           ...frameBounds.map((bounds) => bounds.bottom)
         );
+        const wallBottomStop =
+          wallTop + achievementWall.offsetHeight - viewportHeight;
+        const frameStop = Math.min(
+          wallTop + (frameTop + frameBottom - viewportHeight) / 2,
+          wallBottomStop
+        );
         stops.push({
-          top: wallTop + (frameTop + frameBottom - viewportHeight) / 2,
+          top: frameStop,
           pauseMs: 5000,
           waitForNext: true,
         });
+        if (wallBottomStop - frameStop > 1) {
+          stops.push({ top: wallBottomStop, pauseMs: 5000 });
+        }
       }
 
       stops.push({
@@ -1479,13 +1503,119 @@ export default function Home() {
       );
     }
 
+    function getAchievementWallBottomStop() {
+      if (!achievementWall) return null;
+
+      const wallTop =
+        window.scrollY + achievementWall.getBoundingClientRect().top;
+      return wallTop + achievementWall.offsetHeight - window.innerHeight;
+    }
+
+    function isAtAchievementWallBottomStop() {
+      const wallBottomStop = getAchievementWallBottomStop();
+      if (wallBottomStop === null) return false;
+
+      const threshold = Math.min(
+        64,
+        Math.max(24, window.innerHeight * 0.06)
+      );
+      return Math.abs(window.scrollY - wallBottomStop) <= threshold;
+    }
+
     function updateScrollStepControls() {
       const maxScrollY = Math.max(
         0,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      if (previousScrollButton) previousScrollButton.disabled = window.scrollY <= 1;
-      if (nextScrollButton) nextScrollButton.disabled = window.scrollY >= maxScrollY - 1;
+      if (previousScrollButton) {
+        previousScrollButton.disabled =
+          isBookTransitionReversing || window.scrollY <= 1;
+      }
+      if (nextScrollButton) {
+        nextScrollButton.disabled =
+          isBookTransitionActive ||
+          isBookTransitionReversing ||
+          (window.scrollY >= maxScrollY - 1 &&
+            !isAtAchievementWallBottomStop());
+      }
+    }
+
+    function stopBookTransitionVideo() {
+      if (!isBookTransitionActive) return;
+
+      if (bookTransitionReverseFrame) {
+        cancelAnimationFrame(bookTransitionReverseFrame);
+        bookTransitionReverseFrame = 0;
+      }
+      isBookTransitionReversing = false;
+      isBookTransitionActive = false;
+      achievementWall?.classList.remove("is-book-transition-active");
+      bookTransitionVideoRef.current?.pause();
+      updateScrollStepControls();
+    }
+
+    function reverseBookTransitionVideo() {
+      const video = bookTransitionVideoRef.current;
+      if (!video || isBookTransitionReversing) return;
+
+      const startingTime = video.currentTime;
+      if (startingTime <= 0.02) {
+        stopBookTransitionVideo();
+        video.currentTime = 0;
+        navigateToAdjacentStop(-1);
+        return;
+      }
+
+      video.pause();
+      isBookTransitionReversing = true;
+      updateScrollStepControls();
+      const startedAt = performance.now();
+
+      function rewind(time: number) {
+        const activeVideo = bookTransitionVideoRef.current;
+        if (!isBookTransitionReversing || !activeVideo) {
+          bookTransitionReverseFrame = 0;
+          isBookTransitionReversing = false;
+          return;
+        }
+
+        activeVideo.currentTime = Math.max(
+          0,
+          startingTime - (time - startedAt) / 1000
+        );
+        if (activeVideo.currentTime > 0) {
+          bookTransitionReverseFrame = requestAnimationFrame(rewind);
+          return;
+        }
+
+        bookTransitionReverseFrame = 0;
+        isBookTransitionReversing = false;
+        stopBookTransitionVideo();
+        activeVideo.currentTime = 0;
+        navigateToAdjacentStop(-1);
+      }
+
+      bookTransitionReverseFrame = requestAnimationFrame(rewind);
+    }
+
+    function playBookTransitionVideo() {
+      const video = bookTransitionVideoRef.current;
+      if (!achievementWall || !video) return;
+
+      isBookTransitionActive = true;
+      achievementWall.classList.add("is-book-transition-active");
+      updateScrollStepControls();
+      if (video.ended) video.currentTime = 0;
+
+      void video.play().catch((error: unknown) => {
+        if (
+          error instanceof DOMException &&
+          (error.name === "NotAllowedError" || error.name === "AbortError")
+        ) {
+          return;
+        }
+        console.error("Could not play the book transition video.", error);
+      });
     }
 
     function animateToolkitScrollTo(
@@ -1709,9 +1839,25 @@ export default function Home() {
     function navigateToAdjacentStop(direction: -1 | 1) {
       stopAutoplayScroll();
 
-      const stops = getNavigationStops();
+      if (isBookTransitionActive) {
+        if (direction < 0) {
+          reverseBookTransitionVideo();
+        }
+        return;
+      }
+
       const currentY = window.scrollY;
       const threshold = Math.min(64, Math.max(24, window.innerHeight * 0.06));
+      if (
+        direction > 0 &&
+        achievementWall &&
+        isAtAchievementWallBottomStop()
+      ) {
+        playBookTransitionVideo();
+        return;
+      }
+
+      const stops = getNavigationStops();
       let currentStopIndex = -1;
       let nearestDistance = threshold + 1;
 
@@ -2084,6 +2230,7 @@ export default function Home() {
     document.addEventListener("visibilitychange", handlePageVisibilityChange);
     updateOrbAnimationActivity();
 
+    const bookTransitionVideo = bookTransitionVideoRef.current;
     return () => {
       isRunning = false;
       cancelAnimationFrame(animationId);
@@ -2097,6 +2244,9 @@ export default function Home() {
       }
       if (toolkitScrollAnimationFrame) {
         cancelAnimationFrame(toolkitScrollAnimationFrame);
+      }
+      if (bookTransitionReverseFrame) {
+        cancelAnimationFrame(bookTransitionReverseFrame);
       }
       if (polaroidStartTimeout !== null) {
         window.clearTimeout(polaroidStartTimeout);
@@ -2123,6 +2273,7 @@ export default function Home() {
       nextScrollButton?.removeEventListener("click", navigateToNextStop);
       skillNavigationRef.current = null;
       stopAutoplayScroll();
+      bookTransitionVideo?.pause();
       heroObserver?.disconnect();
       orbAnimationObserver?.disconnect();
       introductionObserver?.disconnect();
@@ -2684,6 +2835,17 @@ export default function Home() {
             />
           ))}
           <AchievementClock gradientId="achievement-clock-face" />
+          <video
+            ref={bookTransitionVideoRef}
+            className="achievement-transition-video"
+            aria-label="Kamera bergerak mendekati buku yang terbuka"
+            muted
+            playsInline
+            preload="none"
+          >
+            <source src="/open-book-transition.mp4" type="video/mp4" />
+            Browser Anda tidak mendukung pemutaran video.
+          </video>
         </div>
         <div className="achievement-copy">
           <p className="section-kicker">04 / MILESTONES</p>
