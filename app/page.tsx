@@ -33,20 +33,19 @@ type AchievementZoom = {
 };
 
 const achievementPhotos: AchievementPhoto[] = [
-  { label: "Foto di bingkai sebelah kiri", left: 6.7, top: 25.9, width: 7.8, height: 6.4 },
-  { label: "Foto di bingkai atas kiri", left: 21.8, top: 17.2, width: 8.4, height: 9 },
-  { label: "Foto di bingkai bawah kiri", left: 20.7, top: 32.1, width: 10.4, height: 5.7 },
-  { label: "Foto di bingkai tengah", left: 37.6, top: 25.1, width: 14.5, height: 13.7 },
-  { label: "Foto di bingkai atas tengah", left: 60.3, top: 13.5, width: 10.9, height: 11.3 },
-  { label: "Foto di bingkai hitam bagian atas", left: 60.8, top: 33.4, width: 10.2, height: 4.4 },
-  { label: "Foto di bingkai hitam bagian bawah", left: 60.8, top: 37.9, width: 10.2, height: 5.4 },
+  { label: "Foto di bingkai sebelah kiri", left: 8.6, top: 31.5, width: 8.2, height: 6 },
+  { label: "Foto di bingkai atas kiri", left: 23.6, top: 25.1, width: 10.3, height: 7.9 },
+  { label: "Foto di bingkai bawah kiri", left: 22.8, top: 36.3, width: 11.7, height: 5.6 },
+  { label: "Foto di bingkai tengah", left: 40.1, top: 31.9, width: 14.5, height: 10.2 },
+  { label: "Foto di bingkai atas tengah", left: 60.8, top: 21.9, width: 14.2, height: 10.6 },
+  { label: "Foto di bingkai hitam", left: 61.3, top: 36.3, width: 13.2, height: 10 },
   {
     label: "Foto proyek konstruksi Rafi Fernanda",
-    left: 81,
-    top: 23,
-    width: 13.4,
-    height: 7.8,
-    src: "/achievement-professional-photo.jpg",
+    left: 80,
+    top: 28.5,
+    width: 16.5,
+    height: 8.5,
+    src: "/achievement-professional-photo-frame.jpg",
   },
 ];
 
@@ -175,13 +174,21 @@ function AchievementClock({
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <defs>
           <radialGradient id={gradientId} cx="34%" cy="25%" r="78%">
-            <stop offset="0%" stopColor="#f3eedc" />
-            <stop offset="72%" stopColor="#e7e1ca" />
-            <stop offset="100%" stopColor="#d2c7a9" />
+            <stop offset="0%" stopColor="#f8efd9" />
+            <stop offset="70%" stopColor="#e9ddc0" />
+            <stop offset="100%" stopColor="#c9b894" />
           </radialGradient>
+          <linearGradient id={`${gradientId}-bezel`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#f2dfb6" />
+            <stop offset="28%" stopColor="#8b6944" />
+            <stop offset="62%" stopColor="#d3b77f" />
+            <stop offset="100%" stopColor="#60452f" />
+          </linearGradient>
         </defs>
-        <circle cx="100" cy="100" r="96" fill={`url(#${gradientId})`} stroke="#594a37" strokeWidth="5" />
-        <circle cx="100" cy="100" r="89" fill="none" stroke="#b6a887" strokeWidth="1.5" />
+        <circle cx="100" cy="100" r="98" fill="#453225" />
+        <circle cx="100" cy="100" r="95" fill={`url(#${gradientId}-bezel)`} />
+        <circle cx="100" cy="100" r="89" fill={`url(#${gradientId})`} stroke="#887450" strokeWidth="1.5" />
+        <circle cx="100" cy="100" r="85" fill="none" stroke="#fbf4e3" strokeOpacity="0.62" strokeWidth="1" />
         {Array.from({ length: 60 }, (_, index) => {
           const isHourMark = index % 5 === 0;
 
@@ -191,9 +198,9 @@ function AchievementClock({
               x1="100"
               y1={isHourMark ? "14" : "17"}
               x2="100"
-              y2={isHourMark ? "28" : "22"}
-              stroke="#40372b"
-              strokeWidth={isHourMark ? "2.5" : "1"}
+              y2={isHourMark ? "27" : "21"}
+              stroke="#4a3928"
+              strokeWidth={isHourMark ? "2.2" : "0.8"}
               transform={`rotate(${index * 6} 100 100)`}
             />
           );
@@ -208,10 +215,10 @@ function AchievementClock({
               key={index}
               x={Number(x.toFixed(3))}
               y={Number(y.toFixed(3))}
-              fill="#30291f"
-              fontFamily="Georgia, serif"
-              fontSize="18"
-              fontWeight="700"
+              fill="#30271d"
+              fontFamily="Georgia, 'Times New Roman', serif"
+              fontSize="17"
+              fontWeight="600"
               textAnchor="middle"
               dominantBaseline="central"
             >
@@ -219,10 +226,32 @@ function AchievementClock({
             </text>
           );
         })}
-        <line x1="100" y1="103" x2="100" y2="59" stroke="#30291f" strokeLinecap="round" strokeWidth="6" transform={`rotate(${hourAngle} 100 100)`} />
-        <line x1="100" y1="105" x2="100" y2="37" stroke="#30291f" strokeLinecap="round" strokeWidth="3.5" transform={`rotate(${minuteAngle} 100 100)`} />
-        <line x1="100" y1="115" x2="100" y2="27" stroke="#8f4936" strokeLinecap="round" strokeWidth="1.5" transform={`rotate(${secondAngle} 100 100)`} />
-        <circle cx="100" cy="100" r="5" fill="#40372b" />
+        <path
+          d="M100 105 C96 94 91 73 94 57 C97 62 103 62 106 57 C109 75 104 95 100 105Z"
+          fill="#29251f"
+          stroke="#594936"
+          strokeWidth="1"
+          transform={`rotate(${hourAngle} 100 100)`}
+        />
+        <path
+          d="M100 104 C98 91 97 56 98 34 Q100 25 102 34 C103 57 102 91 100 104Z"
+          fill="#302a22"
+          stroke="#67563d"
+          strokeWidth="0.8"
+          transform={`rotate(${minuteAngle} 100 100)`}
+        />
+        <line
+          x1="100"
+          y1="119"
+          x2="100"
+          y2="27"
+          stroke="#8b4935"
+          strokeLinecap="round"
+          strokeWidth="1.3"
+          transform={`rotate(${secondAngle} 100 100)`}
+        />
+        <circle cx="100" cy="100" r="7" fill="#3c3023" />
+        <circle cx="100" cy="100" r="3.5" fill="#c6a96f" />
       </svg>
     </div>
   );
@@ -2810,7 +2839,7 @@ export default function Home() {
         <div className="achievement-wall" ref={achievementWallRef}>
           <div className="achievement-frame-photo">
             <Image
-              src="/achievement-professional-photo.jpg"
+              src="/achievement-professional-photo-frame.jpg"
               alt="Rafi Fernanda's construction-site model at a competition"
               fill
               sizes="14vw"
@@ -2899,7 +2928,7 @@ export default function Home() {
           >
             <div className="achievement-zoom-wall-photo">
               <Image
-                src="/achievement-professional-photo.jpg"
+                src="/achievement-professional-photo-frame.jpg"
                 alt=""
                 fill
                 sizes="100vw"
