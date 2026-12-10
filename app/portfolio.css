@@ -676,7 +676,7 @@ a:focus-visible {
   opacity: 0;
   pointer-events: none;
   object-fit: fill;
-  transform: scaleX(0.94);
+  transform: scaleX(1);
   transform-origin: center;
 }
 
