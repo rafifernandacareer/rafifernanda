@@ -1,18 +1,21 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+// eslint-config.mjs
+import tseslint from "eslint"
+import tseslintNext from "eslint-config-next"
+import eslintPluginReact from "eslint-plugin-react"
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
-]);
+const eslintConfig = 
+  ...tseslintNext,
+  plugins: {
+    react: eslintPluginReact,
+  },
+  rules: {
+    "react/jsx-keywords": ["error", {"ensureJSXAttribute": true, "forbidInJSX": false}],
+    "react/jsx-no-target-blank": ["warn", { "forbid": ["_blank"] }],
+    "react-hooks/exhaustive-deps": ["warn", { "allowUnused": true }],
+  },
+  languageOptions: {
+    ecmaVersion: 2024,
+    sourceType: "module",
+  },
 
 export default eslintConfig;
