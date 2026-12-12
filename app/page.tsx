@@ -3010,7 +3010,9 @@ export default function Home() {
                               ? "3D CAD"
                               : index === 7
                                 ? "Jewelry Manufacturing"
-                                : isVideo
+                                : index === 8
+                                  ? "AI Generative"
+                                  : isVideo
                                   ? "VIDEO"
                                   : "PHOTO";
 
@@ -3021,7 +3023,7 @@ export default function Home() {
                   aria-label={
                     isFinalMedia
                       ? "Navy transition page"
-                      : index < 8
+                      : index < 9
                         ? `${mediaCategory} project ${number}`
                         : `${type} template ${number}`
                   }
@@ -3193,7 +3195,7 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      {index < 8 ? (
+                      {index < 9 ? (
                         <div className="portfolio-media-photo">
                           <Image
                             src={
@@ -3211,7 +3213,9 @@ export default function Home() {
                                           ? "/portfolio-project-06.jpg"
                                           : index === 6
                                             ? "/portfolio-project-07.png"
-                                            : "/portfolio-project-08.jpg"
+                                            : index === 7
+                                              ? "/portfolio-project-08.jpg"
+                                              : "/portfolio-project-09.png"
                             }
                             alt={
                               index === 0
@@ -3228,7 +3232,9 @@ export default function Home() {
                                           ? "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
                                           : index === 6
                                             ? "Screenshot Matrix 9.0 menampilkan model perhiasan emas dalam 3D CAD dan render."
-                                            : "Foto beberapa perhiasan emas yang sedang dikenakan."
+                                            : index === 7
+                                              ? "Foto beberapa perhiasan emas yang sedang dikenakan."
+                                              : "Poster promosi akun Point Blank Fiper Store."
                             }
                             width={
                               index === 7
@@ -3244,6 +3250,8 @@ export default function Home() {
                             height={
                               index === 7
                                 ? 1334
+                                : index === 8
+                                  ? 1024
                                 : index === 6
                                 ? 900
                                 : index === 5
