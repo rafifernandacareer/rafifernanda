@@ -32,6 +32,8 @@ type AchievementZoom = {
   sectionTransform: string | null;
 };
 
+type MenuNavigationTarget = "home" | "about" | "portfolio" | "achievement";
+
 const achievementPhotos: AchievementPhoto[] = [
   { label: "Foto di bingkai sebelah kiri", left: 8.6, top: 31.5, width: 8.2, height: 6 },
   { label: "Foto di bingkai atas kiri", left: 23.6, top: 25.1, width: 10.3, height: 7.9 },
@@ -260,10 +262,18 @@ function AchievementClock({
 export default function Home() {
   const fieldRef = useRef<HTMLDivElement>(null);
   const skillNavigationRef = useRef<(() => void) | null>(null);
+  const menuNavigationRef =
+    useRef<((target: MenuNavigationTarget) => void) | null>(null);
   const achievementWallRef = useRef<HTMLDivElement>(null);
   const achievementZoomLayerRef = useRef<HTMLDivElement>(null);
   const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
   const bookTransitionVideoRef = useRef<HTMLVideoElement>(null);
+  const bookTransitionReverseVideoRef = useRef<HTMLVideoElement>(null);
+  const bookTransitionPhotoRef = useRef<HTMLImageElement>(null);
+  const bookContactPhotoRef = useRef<HTMLImageElement>(null);
+  const siteMenuToggleRef = useRef<HTMLButtonElement>(null);
+  const contactNavigationRef = useRef<(() => void) | null>(null);
+  const [isSiteMenuOpen, setIsSiteMenuOpen] = useState(false);
   const [achievementZoom, setAchievementZoom] =
     useState<AchievementZoom | null>(null);
 
@@ -384,6 +394,7 @@ export default function Home() {
     const hero = field.parentElement;
     if (!hero) return;
     const pageRoot = hero.parentElement;
+    if (!pageRoot) return;
 
     const portfolioSection =
       hero.parentElement?.querySelector<HTMLElement>("#portfolio");
@@ -411,6 +422,8 @@ export default function Home() {
       hero.querySelector<HTMLAnchorElement>(".hero-actions .button-primary");
     const previousScrollButton =
       pageRoot?.querySelector<HTMLButtonElement>(".scroll-step-previous");
+    const autoplayScrollButton =
+      pageRoot?.querySelector<HTMLButtonElement>(".scroll-step-autoplay");
     const nextScrollButton =
       pageRoot?.querySelector<HTMLButtonElement>(".scroll-step-next");
     const introduction = hero.parentElement?.querySelector<HTMLElement>("#about");
@@ -457,16 +470,30 @@ export default function Home() {
     } | null = null;
     let portfolioZoomViewportWidth = window.innerWidth;
     let portfolioZoomViewportHeight = window.innerHeight;
+    let portfolioScrollMetricsCache: {
+      sectionTop: number;
+      scrollDistance: number;
+      animationScrollDistance: number;
+      transitionScrollDistance: number;
+      mediaHoldDistance: number;
+      mediaScrollDistance: number;
+    } | null = null;
+    let lastToolkitGridRamp = Number.NaN;
+    let lastMediaSequenceProgress = Number.NaN;
     let autoplayScrollAnimationFrame = 0;
     let autoplayPauseTimeout: number | null = null;
     let isAutoplayScrollRunning = false;
+    let isAutoplaySequenceActive = false;
     let isBookTransitionActive = false;
+    let isBookTransitionAtPhoto = false;
+    let isBookContactPhotoVisible = false;
+    let isDirectContactNavigation = false;
     let isBookTransitionReversing = false;
-    let bookTransitionReverseFrame = 0;
+    let bookTransitionReverseStartHandler: (() => void) | null = null;
+    let bookTransitionReverseEndedHandler: (() => void) | null = null;
     let toolkitScrollMode: "idle" | "transitioning" = "idle";
     let toolkitScrollStep = 0;
     let toolkitScrollAnimationFrame = 0;
-    let toolkitTouchStartY: number | null = null;
     if (!prefersReducedMotion && "IntersectionObserver" in window) {
       heroObserver = new IntersectionObserver(
         (entries) => {
@@ -540,9 +567,11 @@ export default function Home() {
       "#002069",
     ];
 
-    const navItems = hero.querySelectorAll<HTMLElement>(".nav-links a");
-    const introductionLinks = hero.querySelectorAll<HTMLAnchorElement>(
-      'a[href="#about"]'
+    const navItems = pageRoot.querySelectorAll<HTMLElement>(
+      ".navbar .nav-links a, .site-menu-panel a"
+    );
+    const introductionLinks = pageRoot.querySelectorAll<HTMLAnchorElement>(
+      '.navbar .nav-links a[href="#about"], .site-menu-panel a[href="#about"]'
     );
 
     const orbs: Orb[] = [];
@@ -628,6 +657,7 @@ export default function Home() {
 
     function getPortfolioScrollMetrics() {
       if (!portfolioSection) return null;
+      if (portfolioScrollMetricsCache) return portfolioScrollMetricsCache;
 
       const viewportHeight = window.innerHeight;
       const sectionTop =
@@ -658,7 +688,7 @@ export default function Home() {
           transitionScrollDistance -
           mediaHoldDistance
       );
-      return {
+      portfolioScrollMetricsCache = {
         sectionTop,
         scrollDistance,
         animationScrollDistance,
@@ -666,6 +696,7 @@ export default function Home() {
         mediaHoldDistance,
         mediaScrollDistance,
       };
+      return portfolioScrollMetricsCache;
     }
 
     function updatePortfolioProgress() {
@@ -788,130 +819,138 @@ export default function Home() {
         "--toolkit-exit-progress",
         String(toolkitExitProgress)
       );
-      portfolioSkillsGrid?.setAttribute(
-        "aria-hidden",
-        toolkitGridProgress > 0.05 ? "false" : "true"
-      );
-      const toolkitPageSize = portfolioSkillItems
-        ? Math.ceil(portfolioSkillItems.length / 2)
-        : 0;
-      const toolkitItemAnimationDuration = 0.06;
-      const toolkitItemSequenceSpan = 0.24;
-      const toolkitItemStagger =
-        toolkitPageSize > 1
-          ? (toolkitItemSequenceSpan - toolkitItemAnimationDuration) /
-            (toolkitPageSize - 1)
+      if (toolkitGridRamp !== lastToolkitGridRamp) {
+        portfolioSkillsGrid?.setAttribute(
+          "aria-hidden",
+          toolkitGridProgress > 0.05 ? "false" : "true"
+        );
+        const toolkitPageSize = portfolioSkillItems
+          ? Math.ceil(portfolioSkillItems.length / 2)
           : 0;
-      portfolioSkillItems?.forEach((item, index) => {
-        const pageIndex = Math.floor(index / toolkitPageSize);
-        const itemIndex = index % toolkitPageSize;
-        const getItemProgress = (start: number, staggerIndex: number) => {
-          const itemRamp = Math.min(
-            1,
-            Math.max(
-              0,
-              (toolkitGridRamp -
-                start -
-                staggerIndex * toolkitItemStagger) /
-                toolkitItemAnimationDuration
-            )
-          );
-          return itemRamp * itemRamp * (3 - 2 * itemRamp);
-        };
-        const enterProgress = getItemProgress(
-          pageIndex === 0 ? 0 : 0.7,
-          itemIndex
-        );
-        const exitProgress =
-          pageIndex === 0
-            ? getItemProgress(0.32, toolkitPageSize - 1 - itemIndex)
+        const toolkitItemAnimationDuration = 0.06;
+        const toolkitItemSequenceSpan = 0.24;
+        const toolkitItemStagger =
+          toolkitPageSize > 1
+            ? (toolkitItemSequenceSpan - toolkitItemAnimationDuration) /
+              (toolkitPageSize - 1)
             : 0;
-        const itemProgress = enterProgress * (1 - exitProgress);
-        const offsetProgress =
-          exitProgress > 0 ? exitProgress : 1 - enterProgress;
-        item.style.setProperty(
-          "--toolkit-item-progress",
-          String(itemProgress)
-        );
-        item.setAttribute("aria-hidden", itemProgress > 0.05 ? "false" : "true");
-        const enterDirection = item.classList.contains("is-left") ? -1 : 1;
-        const itemOffset =
-          enterDirection *
-          Math.min(window.innerWidth * 0.14, 180) *
-          offsetProgress;
-        item.style.setProperty(
-          "--toolkit-item-offset-x",
-          `${itemOffset}px`
-        );
-      });
-      const sequenceProgress = mediaProgress * portfolioMediaCards.length;
-      const activeIndex = Math.min(
-        portfolioMediaCards.length - 1,
-        Math.max(0, Math.ceil(sequenceProgress) - 1)
-      );
-
-      if (portfolioMediaCount) {
-        portfolioMediaCount.textContent = String(activeIndex + 1).padStart(
-          2,
-          "0"
-        );
-      }
-      portfolioMediaCards.forEach((card, index) => {
-        const itemProgress = sequenceProgress - index;
-        let x = 120;
-        let y = 0;
-        let z = -420;
-        let scale = 0.84;
-        let opacity = 0;
-        let rotateY = -26;
-        let rotateZ = -2;
-
-        if (itemProgress < 0) {
-          const distanceAhead = Math.min(-itemProgress, 6);
-          x += distanceAhead * 8;
-          z -= distanceAhead * 50;
-        } else if (itemProgress <= 1) {
-          const eased =
-            itemProgress * itemProgress * (3 - 2 * itemProgress);
-          x = 120 * (1 - eased);
-          y = Math.sin(itemProgress * Math.PI) * -12;
-          z = -420 * (1 - eased);
-          scale = 0.84 + eased * 0.16;
-          opacity = eased;
-          rotateY = -26 * (1 - eased);
-          rotateZ = -2 * (1 - eased);
-        } else if (itemProgress < 2) {
-          const exitProgress = itemProgress - 1;
-          x = -26 * exitProgress;
-          y = -4 * exitProgress;
-          z = -220 * exitProgress;
-          scale = 1 - 0.12 * exitProgress;
-          opacity = 1 - 0.35 * exitProgress;
-          rotateY = 12 * exitProgress;
-          rotateZ = 2 * exitProgress;
-        } else {
-          const stackDepth = Math.min(
-            Math.floor(itemProgress) - 2,
-            6
+        portfolioSkillItems?.forEach((item, index) => {
+          const pageIndex = Math.floor(index / toolkitPageSize);
+          const itemIndex = index % toolkitPageSize;
+          const getItemProgress = (start: number, staggerIndex: number) => {
+            const itemRamp = Math.min(
+              1,
+              Math.max(
+                0,
+                (toolkitGridRamp -
+                  start -
+                  staggerIndex * toolkitItemStagger) /
+                  toolkitItemAnimationDuration
+              )
+            );
+            return itemRamp * itemRamp * (3 - 2 * itemRamp);
+          };
+          const enterProgress = getItemProgress(
+            pageIndex === 0 ? 0 : 0.7,
+            itemIndex
           );
-          x = -26 - stackDepth * 6;
-          y = -4;
-          z = -220 - stackDepth * 70;
-          scale = 0.88 - stackDepth * 0.018;
-          opacity = 0.65 * Math.pow(0.84, stackDepth);
-          rotateY = 12;
-          rotateZ = 2;
+          const exitProgress =
+            pageIndex === 0
+              ? getItemProgress(0.32, toolkitPageSize - 1 - itemIndex)
+              : 0;
+          const itemProgress = enterProgress * (1 - exitProgress);
+          const offsetProgress =
+            exitProgress > 0 ? exitProgress : 1 - enterProgress;
+          item.style.setProperty(
+            "--toolkit-item-progress",
+            String(itemProgress)
+          );
+          item.setAttribute(
+            "aria-hidden",
+            itemProgress > 0.05 ? "false" : "true"
+          );
+          const enterDirection = item.classList.contains("is-left") ? -1 : 1;
+          const itemOffset =
+            enterDirection *
+            Math.min(window.innerWidth * 0.14, 180) *
+            offsetProgress;
+          item.style.setProperty(
+            "--toolkit-item-offset-x",
+            `${itemOffset}px`
+          );
+        });
+        lastToolkitGridRamp = toolkitGridRamp;
+      }
+      const sequenceProgress = mediaProgress * portfolioMediaCards.length;
+      if (sequenceProgress !== lastMediaSequenceProgress) {
+        const activeIndex = Math.min(
+          portfolioMediaCards.length - 1,
+          Math.max(0, Math.ceil(sequenceProgress) - 1)
+        );
+        if (portfolioMediaCount) {
+          portfolioMediaCount.textContent = String(activeIndex + 1).padStart(
+            2,
+            "0"
+          );
         }
+        portfolioMediaCards.forEach((card, index) => {
+          const itemProgress = sequenceProgress - index;
+          let x = 120;
+          let y = 0;
+          let z = -420;
+          let scale = 0.84;
+          let opacity = 0;
+          let rotateY = -26;
+          let rotateZ = -2;
 
-        card.style.setProperty("--media-x", `${x}%`);
-        card.style.setProperty("--media-y", `${y}px`);
-        card.style.setProperty("--media-z", `${z}px`);
-        card.style.setProperty("--media-scale", String(scale));
-        card.style.setProperty("--media-opacity", String(opacity));
-        card.style.setProperty("--media-rotate-y", `${rotateY}deg`);
-        card.style.setProperty("--media-rotate-z", `${rotateZ}deg`);
-        card.style.zIndex = String(index + 1);
-      });
+          if (itemProgress < 0) {
+            const distanceAhead = Math.min(-itemProgress, 6);
+            x += distanceAhead * 8;
+            z -= distanceAhead * 50;
+          } else if (itemProgress <= 1) {
+            const eased =
+              itemProgress * itemProgress * (3 - 2 * itemProgress);
+            x = 120 * (1 - eased);
+            y = Math.sin(itemProgress * Math.PI) * -12;
+            z = -420 * (1 - eased);
+            scale = 0.84 + eased * 0.16;
+            opacity = eased;
+            rotateY = -26 * (1 - eased);
+            rotateZ = -2 * (1 - eased);
+          } else if (itemProgress < 2) {
+            const exitProgress = itemProgress - 1;
+            x = -26 * exitProgress;
+            y = -4 * exitProgress;
+            z = -220 * exitProgress;
+            scale = 1 - 0.12 * exitProgress;
+            opacity = 1 - 0.35 * exitProgress;
+            rotateY = 12 * exitProgress;
+            rotateZ = 2 * exitProgress;
+          } else {
+            const stackDepth = Math.min(
+              Math.floor(itemProgress) - 2,
+              6
+            );
+            x = -26 - stackDepth * 6;
+            y = -4;
+            z = -220 - stackDepth * 70;
+            scale = 0.88 - stackDepth * 0.018;
+            opacity = 0.65 * Math.pow(0.84, stackDepth);
+            rotateY = 12;
+            rotateZ = 2;
+          }
+
+          card.style.setProperty("--media-x", `${x}%`);
+          card.style.setProperty("--media-y", `${y}px`);
+          card.style.setProperty("--media-z", `${z}px`);
+          card.style.setProperty("--media-scale", String(scale));
+          card.style.setProperty("--media-opacity", String(opacity));
+          card.style.setProperty("--media-rotate-y", `${rotateY}deg`);
+          card.style.setProperty("--media-rotate-z", `${rotateZ}deg`);
+          card.style.zIndex = String(index + 1);
+        });
+        lastMediaSequenceProgress = sequenceProgress;
+      }
 
       const viewportChanged =
         portfolioZoomViewportWidth !== window.innerWidth ||
@@ -1369,6 +1408,15 @@ export default function Home() {
           stopBookTransitionVideo();
         }
       }
+      if (
+        achievementWall?.classList.contains(
+          "is-achievement-wall-checkpoint"
+        )
+      ) {
+        if (!isAtAchievementWallBottomStop()) {
+          clearAchievementWallCheckpoint();
+        }
+      }
 
       if (currentScrollY !== lastScrollY) {
         scrollDirection = currentScrollY < lastScrollY ? -1 : 1;
@@ -1416,7 +1464,6 @@ export default function Home() {
       const stops: {
         top: number;
         pauseMs: number;
-        waitForNext?: boolean;
       }[] = [];
       const viewportHeight = window.innerHeight;
       const getElementTop = (element: HTMLElement) =>
@@ -1429,7 +1476,7 @@ export default function Home() {
         );
         stops.push({
           top: getElementTop(introduction) + introScrollDistance * 0.1,
-          pauseMs: 5000,
+          pauseMs: 6500,
         });
       }
 
@@ -1441,7 +1488,7 @@ export default function Home() {
               metrics.sectionTop +
               (metrics.mediaScrollDistance * (index + 0.99)) /
                 portfolioMediaCards.length,
-            pauseMs: 4500,
+            pauseMs: 6000,
           });
         });
 
@@ -1451,10 +1498,10 @@ export default function Home() {
             { top: toolkitStops.entryStart, pauseMs: 2000 },
             {
               top: toolkitStops.entryStart + viewportHeight * 0.42,
-              pauseMs: 5000,
+              pauseMs: 6500,
             },
-            { top: toolkitStops.toolsPage, pauseMs: 5500 },
-            { top: toolkitStops.skillsPage, pauseMs: 5500 }
+            { top: toolkitStops.toolsPage, pauseMs: 7000 },
+            { top: toolkitStops.skillsPage, pauseMs: 7000 }
           );
         }
       }
@@ -1464,7 +1511,7 @@ export default function Home() {
           top:
             getElementTop(achievementCopy) +
             (achievementCopy.offsetHeight - viewportHeight) / 2,
-          pauseMs: 5000,
+          pauseMs: 6500,
         });
       }
 
@@ -1495,11 +1542,10 @@ export default function Home() {
         );
         stops.push({
           top: frameStop,
-          pauseMs: 5000,
-          waitForNext: true,
+          pauseMs: 6500,
         });
         if (wallBottomStop - frameStop > 1) {
-          stops.push({ top: wallBottomStop, pauseMs: 5000 });
+          stops.push({ top: wallBottomStop, pauseMs: 6500 });
         }
       }
 
@@ -1562,82 +1608,205 @@ export default function Home() {
       }
       if (nextScrollButton) {
         nextScrollButton.disabled =
-          isBookTransitionActive ||
+          (isBookTransitionActive &&
+            (!isBookTransitionAtPhoto || isBookContactPhotoVisible)) ||
           isBookTransitionReversing ||
           (window.scrollY >= maxScrollY - 1 &&
             !isAtAchievementWallBottomStop());
       }
     }
 
-    function stopBookTransitionVideo() {
-      if (!isBookTransitionActive) return;
+    function showBookContactPhoto() {
+      const contactPhoto = bookContactPhotoRef.current;
+      if (!contactPhoto || !isBookTransitionAtPhoto) return;
 
-      if (bookTransitionReverseFrame) {
-        cancelAnimationFrame(bookTransitionReverseFrame);
-        bookTransitionReverseFrame = 0;
-      }
-      isBookTransitionReversing = false;
-      isBookTransitionActive = false;
-      achievementWall?.classList.remove("is-book-transition-active");
-      bookTransitionVideoRef.current?.pause();
+      contactPhoto.classList.remove("is-hidden");
+      achievementWall?.classList.add("is-book-contact-photo-visible");
+      isBookContactPhotoVisible = true;
       updateScrollStepControls();
     }
 
-    function reverseBookTransitionVideo() {
+    function hideBookContactPhoto() {
+      bookContactPhotoRef.current?.classList.add("is-hidden");
+      achievementWall?.classList.remove("is-book-contact-photo-visible");
+      isBookContactPhotoVisible = false;
+    }
+
+    function showBookTransitionPhoto() {
+      if (!isBookContactPhotoVisible) return;
+
+      hideBookContactPhoto();
+      updateScrollStepControls();
+    }
+
+    function clearBookTransitionReverseListeners() {
+      const reverseVideo = bookTransitionReverseVideoRef.current;
+      if (!reverseVideo) return;
+
+      if (bookTransitionReverseStartHandler) {
+        reverseVideo.removeEventListener(
+          "loadedmetadata",
+          bookTransitionReverseStartHandler
+        );
+        bookTransitionReverseStartHandler = null;
+      }
+      if (bookTransitionReverseEndedHandler) {
+        reverseVideo.removeEventListener(
+          "ended",
+          bookTransitionReverseEndedHandler
+        );
+        bookTransitionReverseEndedHandler = null;
+      }
+    }
+
+    function stopBookTransitionVideo() {
+      if (!isBookTransitionActive) return;
+
+      clearBookTransitionReverseListeners();
+      isBookTransitionReversing = false;
+      isBookTransitionActive = false;
+      isBookTransitionAtPhoto = false;
+      isDirectContactNavigation = false;
+      hideBookContactPhoto();
+      achievementWall?.classList.remove("is-book-transition-active");
+      achievementWall?.classList.remove("is-achievement-wall-checkpoint");
+      bookTransitionVideoRef.current?.pause();
+      bookTransitionReverseVideoRef.current?.pause();
+      bookTransitionVideoRef.current?.classList.remove("is-hidden");
+      bookTransitionReverseVideoRef.current?.classList.add("is-hidden");
+      bookTransitionPhotoRef.current?.classList.add("is-hidden");
+      updateScrollStepControls();
+    }
+
+    function showAchievementWallCheckpoint() {
       const video = bookTransitionVideoRef.current;
-      if (!video || isBookTransitionReversing) return;
+      const reverseVideo = bookTransitionReverseVideoRef.current;
+      if (!video || !achievementWall) return;
+
+      window.history.replaceState(null, "", "#achievement");
+      clearBookTransitionReverseListeners();
+      isBookTransitionReversing = false;
+      isBookTransitionActive = false;
+      isBookTransitionAtPhoto = false;
+      isDirectContactNavigation = false;
+      hideBookContactPhoto();
+      achievementWall.classList.remove("is-book-transition-active");
+      achievementWall.classList.add("is-achievement-wall-checkpoint");
+      video.pause();
+      video.currentTime = 0;
+      video.classList.add("is-hidden");
+      reverseVideo?.pause();
+      reverseVideo?.classList.add("is-hidden");
+      bookTransitionPhotoRef.current?.classList.add("is-hidden");
+      const checkpointStop = getAchievementWallBottomStop();
+      if (checkpointStop !== null) {
+        window.scrollTo({ top: checkpointStop, behavior: "instant" });
+      }
+      updateScrollStepControls();
+    }
+
+    function clearAchievementWallCheckpoint() {
+      achievementWall?.classList.remove("is-achievement-wall-checkpoint");
+      bookTransitionPhotoRef.current?.classList.add("is-hidden");
+      hideBookContactPhoto();
+    }
+
+    function reverseBookTransitionVideo(fromContactDestination = false) {
+      const video = bookTransitionVideoRef.current;
+      const reverseVideo = bookTransitionReverseVideoRef.current;
+      if (!video || !reverseVideo || isBookTransitionReversing) return;
 
       const startingTime = video.currentTime;
-      if (startingTime <= 0.02) {
-        stopBookTransitionVideo();
-        video.currentTime = 0;
-        navigateToAdjacentStop(-1);
+      if (!fromContactDestination && startingTime <= 0.02) {
+        showAchievementWallCheckpoint();
         return;
       }
 
+      isDirectContactNavigation = false;
+      clearBookTransitionReverseListeners();
+      isBookTransitionAtPhoto = false;
+      hideBookContactPhoto();
       video.pause();
+      video.classList.add("is-hidden");
+      reverseVideo.pause();
+      reverseVideo.classList.remove("is-hidden");
+      bookTransitionPhotoRef.current?.classList.add("is-hidden");
+      achievementWall?.classList.remove("is-achievement-wall-checkpoint");
+      achievementWall?.classList.add("is-book-transition-active");
+      isBookTransitionActive = true;
       isBookTransitionReversing = true;
       updateScrollStepControls();
-      const startedAt = performance.now();
+      const reverseStartTime = fromContactDestination
+        ? 0
+        : Math.max(0, video.duration - startingTime);
+      const handleReverseEnded = () => {
+        showAchievementWallCheckpoint();
+      };
+      bookTransitionReverseEndedHandler = handleReverseEnded;
+      reverseVideo.addEventListener("ended", handleReverseEnded, {
+        once: true,
+      });
 
-      function rewind(time: number) {
-        const activeVideo = bookTransitionVideoRef.current;
-        if (!isBookTransitionReversing || !activeVideo) {
-          bookTransitionReverseFrame = 0;
-          isBookTransitionReversing = false;
-          return;
-        }
+      const startReversePlayback = () => {
+        bookTransitionReverseStartHandler = null;
+        if (!isBookTransitionReversing) return;
 
-        activeVideo.currentTime = Math.max(
-          0,
-          startingTime - (time - startedAt) / 1000
+        reverseVideo.currentTime = Math.min(
+          reverseStartTime,
+          reverseVideo.duration
         );
-        if (activeVideo.currentTime > 0) {
-          bookTransitionReverseFrame = requestAnimationFrame(rewind);
-          return;
-        }
+        void reverseVideo.play().catch((error: unknown) => {
+          if (
+            error instanceof DOMException &&
+            (error.name === "NotAllowedError" || error.name === "AbortError")
+          ) {
+            return;
+          }
+          console.error("Could not play the reversed book transition video.", error);
+        });
+      };
 
-        bookTransitionReverseFrame = 0;
-        isBookTransitionReversing = false;
-        stopBookTransitionVideo();
-        activeVideo.currentTime = 0;
-        navigateToAdjacentStop(-1);
+      if (reverseVideo.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        startReversePlayback();
+      } else {
+        bookTransitionReverseStartHandler = startReversePlayback;
+        reverseVideo.addEventListener(
+          "loadedmetadata",
+          startReversePlayback,
+          { once: true }
+        );
+        reverseVideo.load();
       }
-
-      bookTransitionReverseFrame = requestAnimationFrame(rewind);
     }
 
     function playBookTransitionVideo() {
       const video = bookTransitionVideoRef.current;
       if (!achievementWall || !video) return;
 
+      clearBookTransitionReverseListeners();
+      isBookTransitionAtPhoto = false;
+      hideBookContactPhoto();
+      isBookTransitionReversing = false;
+      isDirectContactNavigation = false;
+      bookTransitionReverseVideoRef.current?.pause();
+      bookTransitionReverseVideoRef.current?.classList.add("is-hidden");
       isBookTransitionActive = true;
       achievementWall.classList.add("is-book-transition-active");
+      achievementWall.classList.remove("is-achievement-wall-checkpoint");
       updateScrollStepControls();
       if (video.ended) video.currentTime = 0;
+      video.classList.remove("is-hidden");
+      bookTransitionPhotoRef.current?.classList.add("is-hidden");
 
       const handleVideoEnded = () => {
-        video.removeEventListener("ended", handleVideoEnded);
+        video.classList.add("is-hidden");
+        bookTransitionPhotoRef.current?.classList.remove("is-hidden");
+        isBookTransitionAtPhoto = true;
+        updateScrollStepControls();
+        if (isAutoplayScrollRunning) {
+          showBookContactPhoto();
+          stopAutoplayScroll();
+        }
       };
 
       video.addEventListener("ended", handleVideoEnded, { once: true });
@@ -1653,10 +1822,7 @@ export default function Home() {
       });
     }
 
-    function animateToolkitScrollTo(
-      targetY: number,
-      completedStep: number
-    ) {
+    function animateToolkitScrollTo(targetY: number, completedStep: number) {
       if (toolkitScrollAnimationFrame) {
         cancelAnimationFrame(toolkitScrollAnimationFrame);
       }
@@ -1707,121 +1873,53 @@ export default function Home() {
 
       stopAutoplayScroll();
       toolkitScrollStep = 0;
-      animateToolkitScrollTo(stops.entryStart, 0);
+      animateToolkitScrollTo(
+        stops.entryStart + window.innerHeight * 0.34,
+        0
+      );
       window.history.replaceState(null, "", "#skill");
     }
 
-    function handleToolkitScrollIntent(
-      direction: number,
-      preventDefault: () => void
-    ) {
-      if (prefersReducedMotion || direction === 0) return false;
-
-      if (toolkitScrollMode === "transitioning") {
-        preventDefault();
-        return true;
-      }
-
-      const stops = getToolkitScrollStops();
-      if (!stops) return false;
-
-      if (toolkitScrollStep === 0) {
-        const currentY = window.scrollY;
-        const entryStartWithBuffer =
-          stops.entryStart - window.innerHeight * 0.15;
-        if (
-          direction > 0 &&
-          currentY >= entryStartWithBuffer &&
-          currentY < stops.toolsPage
-        ) {
-          preventDefault();
-          animateToolkitScrollTo(stops.toolsPage, 1);
-          return true;
-        }
-        return false;
-      }
-
-      const nextStep = toolkitScrollStep + (direction > 0 ? 1 : -1);
-      if (nextStep < 0 || nextStep > 4) return false;
-
-      const stepTargets = [
-        stops.entryStart,
-        stops.toolsPage,
-        stops.toolsClosed,
-        stops.skillsPage,
-        stops.exitEnd,
-      ];
-      if (nextStep === toolkitScrollStep) return false;
-
-      if (toolkitScrollStep === 4 && direction > 0) return false;
-
-      if (toolkitScrollStep > 0) {
-        preventDefault();
-        animateToolkitScrollTo(stepTargets[nextStep], nextStep);
-        return true;
-      }
-      return false;
+    function preventManualScroll(event: WheelEvent | TouchEvent) {
+      if (event.cancelable) event.preventDefault();
     }
 
-    function handleToolkitWheel(event: WheelEvent) {
-      handleToolkitScrollIntent(event.deltaY, () => event.preventDefault());
-    }
-
-    function handleToolkitTouchStart(event: TouchEvent) {
-      toolkitTouchStartY = event.touches[0]?.clientY ?? null;
-    }
-
-    function handleToolkitTouchMove(event: TouchEvent) {
-      if (toolkitTouchStartY === null) return;
-
-      const currentY = event.touches[0]?.clientY;
-      if (currentY === undefined) return;
+    function preventManualScrollByKeyboard(event: KeyboardEvent) {
       if (
-        toolkitScrollMode === "transitioning"
+        ![
+          "ArrowDown",
+          "ArrowUp",
+          "PageDown",
+          "PageUp",
+          "Home",
+          "End",
+          " ",
+        ].includes(event.key)
       ) {
-        toolkitTouchStartY = currentY;
-        event.preventDefault();
         return;
       }
 
-      const movement = toolkitTouchStartY - currentY;
-      if (Math.abs(movement) < 35) return;
-
-      const handled = handleToolkitScrollIntent(movement, () =>
-        event.preventDefault()
-      );
-      toolkitTouchStartY = handled ? currentY : null;
-    }
-
-    function handleToolkitTouchEnd() {
-      toolkitTouchStartY = null;
-    }
-
-    function handleToolkitKeydown(event: KeyboardEvent) {
       const target = event.target;
       if (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
-          target.matches("input, textarea, select, button, a"))
+          target.matches("input, textarea, select") ||
+          (event.key === " " && target.closest("button, [role='button']")))
       ) {
         return;
       }
 
-      const direction =
-        event.key === "ArrowDown" ||
-        event.key === "PageDown" ||
-        event.key === " "
-          ? 1
-          : event.key === "ArrowUp" || event.key === "PageUp"
-            ? -1
-            : 0;
-      handleToolkitScrollIntent(direction, () => event.preventDefault());
+      event.preventDefault();
     }
 
     function stopAutoplayScroll() {
       if (!isAutoplayScrollRunning) return;
 
       isAutoplayScrollRunning = false;
+      if (isAutoplaySequenceActive) {
+        isAutoplaySequenceActive = false;
+        updateAutoplayControl();
+      }
       if (autoplayScrollAnimationFrame) {
         cancelAnimationFrame(autoplayScrollAnimationFrame);
         autoplayScrollAnimationFrame = 0;
@@ -1830,6 +1928,55 @@ export default function Home() {
         window.clearTimeout(autoplayPauseTimeout);
         autoplayPauseTimeout = null;
       }
+    }
+
+    function updateAutoplayControl() {
+      if (!autoplayScrollButton) return;
+
+      const action = isAutoplaySequenceActive ? "Pause" : "Play";
+      const label = `${action} site autoplay`;
+      autoplayScrollButton.classList.toggle(
+        "is-playing",
+        isAutoplaySequenceActive
+      );
+      autoplayScrollButton.setAttribute(
+        "aria-pressed",
+        String(isAutoplaySequenceActive)
+      );
+      autoplayScrollButton.setAttribute("aria-label", label);
+      autoplayScrollButton.title = label;
+    }
+
+    function toggleAutoplayScroll(event: MouseEvent) {
+      event.preventDefault();
+      if (isAutoplaySequenceActive) {
+        stopAutoplayScroll();
+      } else {
+        startAutoplayScroll(event);
+      }
+    }
+
+    function stopAutoplayOnPointerOrTouch(event: Event) {
+      if (
+        event.target instanceof Node &&
+        autoplayScrollButton?.contains(event.target)
+      ) {
+        return;
+      }
+
+      stopAutoplayScroll();
+    }
+
+    function stopAutoplayOnKeydown(event: KeyboardEvent) {
+      if (
+        event.target instanceof Node &&
+        autoplayScrollButton?.contains(event.target) &&
+        (event.key === " " || event.key === "Enter")
+      ) {
+        return;
+      }
+
+      stopAutoplayScroll();
     }
 
     function animateScrollTo(targetTop: number, onComplete: () => void) {
@@ -1876,7 +2023,16 @@ export default function Home() {
 
       if (isBookTransitionActive) {
         if (direction < 0) {
-          reverseBookTransitionVideo();
+          if (
+            isBookContactPhotoVisible &&
+            !isDirectContactNavigation
+          ) {
+            showBookTransitionPhoto();
+          } else {
+            reverseBookTransitionVideo(isDirectContactNavigation);
+          }
+        } else if (isBookTransitionAtPhoto) {
+          showBookContactPhoto();
         }
         return;
       }
@@ -1919,6 +2075,80 @@ export default function Home() {
       });
     }
 
+    function navigateToContact() {
+      stopAutoplayScroll();
+      const achievementBottomStop = getAchievementWallBottomStop();
+      const contactPhoto = bookContactPhotoRef.current;
+      if (!achievementWall || achievementBottomStop === null || !contactPhoto) {
+        return;
+      }
+
+      window.history.replaceState(null, "", "#contact");
+      stopBookTransitionVideo();
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      clearBookTransitionReverseListeners();
+      bookTransitionVideoRef.current?.pause();
+      bookTransitionVideoRef.current?.classList.add("is-hidden");
+      bookTransitionReverseVideoRef.current?.pause();
+      bookTransitionReverseVideoRef.current?.classList.add("is-hidden");
+      bookTransitionPhotoRef.current?.classList.add("is-hidden");
+      window.scrollTo({
+        top: Math.min(maxScrollY, Math.max(0, achievementBottomStop)),
+        behavior: "instant",
+      });
+      contactPhoto.classList.remove("is-hidden");
+      achievementWall.classList.remove("is-achievement-wall-checkpoint");
+      achievementWall.classList.add(
+        "is-book-transition-active",
+        "is-book-contact-photo-visible"
+      );
+      isBookTransitionActive = true;
+      isBookTransitionAtPhoto = true;
+      isBookContactPhotoVisible = true;
+      isDirectContactNavigation = true;
+      isBookTransitionReversing = false;
+      updateScrollStepControls();
+    }
+
+    function navigateToMenuTarget(target: MenuNavigationTarget) {
+      stopAutoplayScroll();
+
+      const getElementTop = (element: HTMLElement) =>
+        window.scrollY + element.getBoundingClientRect().top;
+      let targetTop = 0;
+
+      if (target === "about" && introduction) {
+        targetTop =
+          getElementTop(introduction) +
+          Math.max(0, introduction.offsetHeight - window.innerHeight) * 0.1;
+      } else if (target === "portfolio" && portfolioSection) {
+        const metrics = getPortfolioScrollMetrics();
+        targetTop =
+          metrics && portfolioMediaCards?.length
+            ? metrics.sectionTop +
+              (metrics.mediaScrollDistance * 0.99) /
+                portfolioMediaCards.length
+            : getElementTop(portfolioSection);
+      } else if (target === "achievement" && achievementCopy) {
+        targetTop =
+          getElementTop(achievementCopy) +
+          (achievementCopy.offsetHeight - window.innerHeight) / 2;
+      }
+
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      window.history.replaceState(null, "", `#${target}`);
+      window.scrollTo({
+        top: Math.min(maxScrollY, Math.max(0, targetTop)),
+        behavior: prefersReducedMotion ? "instant" : "smooth",
+      });
+    }
+
     function navigateToPreviousStop() {
       navigateToAdjacentStop(-1);
     }
@@ -1931,6 +2161,18 @@ export default function Home() {
       event.preventDefault();
       stopAutoplayScroll();
 
+      if (
+        !isBookTransitionActive &&
+        achievementWall &&
+        isAtAchievementWallBottomStop()
+      ) {
+        isAutoplayScrollRunning = true;
+        isAutoplaySequenceActive = true;
+        updateAutoplayControl();
+        playBookTransitionVideo();
+        return;
+      }
+
       const maxScrollY = Math.max(
         0,
         document.documentElement.scrollHeight - window.innerHeight
@@ -1941,15 +2183,34 @@ export default function Home() {
           top: Math.min(maxScrollY, Math.max(0, stop.top)),
         }))
         .filter((stop) => stop.top > window.scrollY + 1);
-      if (stops.length === 0) return;
+      if (stops.length === 0) {
+        if (
+          isBookTransitionActive &&
+          isBookTransitionAtPhoto &&
+          !isBookContactPhotoVisible
+        ) {
+          showBookContactPhoto();
+        }
+        return;
+      }
 
       isAutoplayScrollRunning = true;
+      isAutoplaySequenceActive = true;
+      updateAutoplayControl();
       let stopIndex = 0;
 
       function moveToNextStop() {
         if (!isAutoplayScrollRunning) return;
         if (stopIndex >= stops.length) {
-          stopAutoplayScroll();
+          if (
+            !isBookTransitionActive &&
+            achievementWall &&
+            isAtAchievementWallBottomStop()
+          ) {
+            playBookTransitionVideo();
+          } else {
+            stopAutoplayScroll();
+          }
           return;
         }
 
@@ -1957,13 +2218,16 @@ export default function Home() {
 
         function holdAtStop() {
           stopIndex += 1;
-          if (currentStop.waitForNext) {
-            stopAutoplayScroll();
-            return;
-          }
-
           autoplayPauseTimeout = window.setTimeout(() => {
             autoplayPauseTimeout = null;
+            if (
+              !isBookTransitionActive &&
+              achievementWall &&
+              isAtAchievementWallBottomStop()
+            ) {
+              playBookTransitionVideo();
+              return;
+            }
             moveToNextStop();
           }, currentStop.pauseMs);
         }
@@ -2010,6 +2274,9 @@ export default function Home() {
     }
 
     function resize() {
+      portfolioScrollMetricsCache = null;
+      lastToolkitGridRamp = Number.NaN;
+      lastMediaSequenceProgress = Number.NaN;
       width = field!.clientWidth;
       height = field!.clientHeight;
       sceneExitVectors.clear();
@@ -2020,6 +2287,7 @@ export default function Home() {
         cloud.style.removeProperty("--cloud-exit-y");
       });
       updateSunProgress();
+      updatePortfolioProgress();
 
       orbs.forEach((orb, index) => {
         orb.radius = orb.baseRadius * getOrbScale();
@@ -2064,25 +2332,27 @@ export default function Home() {
     hero.addEventListener("pointerleave", clearPointer);
     window.addEventListener("resize", resize);
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("wheel", stopAutoplayScroll, { passive: true });
-    window.addEventListener("wheel", handleToolkitWheel, { passive: false });
-    window.addEventListener("touchstart", stopAutoplayScroll, { passive: true });
-    window.addEventListener("touchstart", handleToolkitTouchStart, {
-      passive: true,
-    });
-    window.addEventListener("touchmove", handleToolkitTouchMove, {
+    window.addEventListener("wheel", preventManualScroll, {
       passive: false,
+      capture: true,
     });
-    window.addEventListener("touchend", handleToolkitTouchEnd, {
+    window.addEventListener("touchstart", stopAutoplayOnPointerOrTouch, {
       passive: true,
     });
-    window.addEventListener("pointerdown", stopAutoplayScroll);
-    window.addEventListener("keydown", stopAutoplayScroll);
-    window.addEventListener("keydown", handleToolkitKeydown);
+    window.addEventListener("touchmove", preventManualScroll, {
+      passive: false,
+      capture: true,
+    });
+    window.addEventListener("pointerdown", stopAutoplayOnPointerOrTouch);
+    window.addEventListener("keydown", stopAutoplayOnKeydown);
+    window.addEventListener("keydown", preventManualScrollByKeyboard, true);
     exploreWorkLink?.addEventListener("click", startAutoplayScroll);
+    autoplayScrollButton?.addEventListener("click", toggleAutoplayScroll);
     previousScrollButton?.addEventListener("click", navigateToPreviousStop);
     nextScrollButton?.addEventListener("click", navigateToNextStop);
     skillNavigationRef.current = scrollToSkills;
+    menuNavigationRef.current = navigateToMenuTarget;
+    contactNavigationRef.current = navigateToContact;
     introductionLinks.forEach((link) => {
       link.addEventListener("click", hideOrbsForIntroduction);
     });
@@ -2096,7 +2366,26 @@ export default function Home() {
     updatePortfolioProgress();
     updateSunProgress();
     updateScrollStepControls();
-    if (window.location.hash === "#skill") scrollToSkills();
+    const initialHash = window.location.hash;
+    if (initialHash === "#skill" || initialHash === "#skill-heading") {
+      scrollToSkills();
+    } else if (initialHash === "#contact") {
+      navigateToContact();
+    } else {
+      const initialTarget =
+        initialHash === "#home" || initialHash === "#home-heading"
+          ? "home"
+          : initialHash === "#about" || initialHash === "#about-heading"
+            ? "about"
+            : initialHash === "#portfolio" ||
+                initialHash === "#portfolio-heading"
+              ? "portfolio"
+              : initialHash === "#achievement" ||
+                  initialHash === "#achievement-heading"
+                ? "achievement"
+                : null;
+      if (initialTarget) navigateToMenuTarget(initialTarget);
+    }
 
     function render(time: number) {
       if (
@@ -2266,6 +2555,7 @@ export default function Home() {
     updateOrbAnimationActivity();
 
     const bookTransitionVideo = bookTransitionVideoRef.current;
+    const bookTransitionReverseVideo = bookTransitionReverseVideoRef.current;
     return () => {
       isRunning = false;
       cancelAnimationFrame(animationId);
@@ -2280,9 +2570,6 @@ export default function Home() {
       if (toolkitScrollAnimationFrame) {
         cancelAnimationFrame(toolkitScrollAnimationFrame);
       }
-      if (bookTransitionReverseFrame) {
-        cancelAnimationFrame(bookTransitionReverseFrame);
-      }
       if (polaroidStartTimeout !== null) {
         window.clearTimeout(polaroidStartTimeout);
       }
@@ -2291,27 +2578,28 @@ export default function Home() {
       hero.removeEventListener("pointerleave", clearPointer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("wheel", stopAutoplayScroll);
-      window.removeEventListener("wheel", handleToolkitWheel);
-      window.removeEventListener("touchstart", stopAutoplayScroll);
-      window.removeEventListener("touchstart", handleToolkitTouchStart);
-      window.removeEventListener("touchmove", handleToolkitTouchMove);
-      window.removeEventListener("touchend", handleToolkitTouchEnd);
-      window.removeEventListener("pointerdown", stopAutoplayScroll);
-      window.removeEventListener("keydown", stopAutoplayScroll);
-      window.removeEventListener("keydown", handleToolkitKeydown);
+      window.removeEventListener("wheel", preventManualScroll, true);
+      window.removeEventListener("touchstart", stopAutoplayOnPointerOrTouch);
+      window.removeEventListener("touchmove", preventManualScroll, true);
+      window.removeEventListener("pointerdown", stopAutoplayOnPointerOrTouch);
+      window.removeEventListener("keydown", stopAutoplayOnKeydown);
+      window.removeEventListener("keydown", preventManualScrollByKeyboard, true);
       exploreWorkLink?.removeEventListener("click", startAutoplayScroll);
+      autoplayScrollButton?.removeEventListener("click", toggleAutoplayScroll);
       previousScrollButton?.removeEventListener(
         "click",
         navigateToPreviousStop
       );
       nextScrollButton?.removeEventListener("click", navigateToNextStop);
-      skillNavigationRef.current = null;
       stopAutoplayScroll();
       bookTransitionVideo?.pause();
+      bookTransitionReverseVideo?.pause();
+      clearBookTransitionReverseListeners();
       heroObserver?.disconnect();
       orbAnimationObserver?.disconnect();
       introductionObserver?.disconnect();
+      skillNavigationRef.current = null;
+      contactNavigationRef.current = null;
 
       introductionLinks.forEach((link) => {
         link.removeEventListener("click", hideOrbsForIntroduction);
@@ -2326,26 +2614,114 @@ export default function Home() {
       });
 
       elements.forEach((element) => element.remove());
+      menuNavigationRef.current = null;
     };
   }, []);
 
   return (
     <main>
-      <a className="back-home-button" href="#home" aria-label="Back home">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      <div
+        className="site-menu"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !isSiteMenuOpen) return;
+          event.preventDefault();
+          setIsSiteMenuOpen(false);
+          siteMenuToggleRef.current?.focus();
+        }}
+      >
+        <button
+          ref={siteMenuToggleRef}
+          className="site-menu-toggle"
+          type="button"
+          aria-label={isSiteMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isSiteMenuOpen}
+          aria-controls="site-menu-panel"
+          onClick={() => setIsSiteMenuOpen((isOpen) => !isOpen)}
         >
-          <path d="m3.75 10.5 8.25-6.75 8.25 6.75" />
-          <path d="M5.75 9.25v10h12.5v-10M9.5 19.25v-6h5v6" />
-        </svg>
-      </a>
-
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            {isSiteMenuOpen ? (
+              <path d="m6 6 12 12M18 6 6 18" />
+            ) : (
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
+        <nav
+          id="site-menu-panel"
+          className={`site-menu-panel${isSiteMenuOpen ? " is-open" : ""}`}
+          aria-label="Quick navigation"
+          aria-hidden={!isSiteMenuOpen}
+          inert={!isSiteMenuOpen}
+        >
+          <a
+            href="#home"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsSiteMenuOpen(false);
+              menuNavigationRef.current?.("home");
+            }}
+          >
+            Home
+          </a>
+          <a
+            href="#about"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsSiteMenuOpen(false);
+              menuNavigationRef.current?.("about");
+            }}
+          >
+            About
+          </a>
+          <a
+            href="#portfolio"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsSiteMenuOpen(false);
+              menuNavigationRef.current?.("portfolio");
+            }}
+          >
+            Portofolio
+          </a>
+          <a
+            href="#skill"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsSiteMenuOpen(false);
+              skillNavigationRef.current?.();
+            }}
+          >
+            Skill &amp; Tool
+          </a>
+          <a
+            href="#achievement"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsSiteMenuOpen(false);
+              menuNavigationRef.current?.("achievement");
+            }}
+          >
+            Achievement
+          </a>
+          <a
+            href="#contact"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsSiteMenuOpen(false);
+              contactNavigationRef.current?.();
+            }}
+          >
+            Contact
+          </a>
+        </nav>
+      </div>
       <nav className="scroll-step-controls" aria-label="Guided page navigation">
         <button
           className="scroll-step-button scroll-step-previous"
@@ -2354,6 +2730,30 @@ export default function Home() {
           title="Previous stop"
         >
           <span>Back</span>
+        </button>
+        <button
+          className="scroll-step-button scroll-step-autoplay"
+          type="button"
+          aria-label="Play site autoplay"
+          aria-pressed="false"
+          title="Play site autoplay"
+        >
+          <svg
+            className="scroll-step-play-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M8 5.5v13l10-6.5-10-6.5Z" />
+          </svg>
+          <svg
+            className="scroll-step-pause-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+          </svg>
         </button>
         <button
           className="scroll-step-button scroll-step-next"
@@ -2374,11 +2774,23 @@ export default function Home() {
           aria-hidden="true"
         />
 
-        <header className="navbar">
+        <header
+          className="navbar"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !isSiteMenuOpen) return;
+            event.preventDefault();
+            setIsSiteMenuOpen(false);
+            siteMenuToggleRef.current?.focus();
+          }}
+        >
           <a
             className="brand"
             href="#home"
             aria-label="Rafi Fernanda, home"
+            onClick={(event) => {
+              event.preventDefault();
+              menuNavigationRef.current?.("home");
+            }}
           >
             <Image
               className="brand-logo"
@@ -2390,22 +2802,63 @@ export default function Home() {
             />
             <span>Rafi Fernanda</span>
           </a>
-
-          <nav className="nav-links" aria-label="Main navigation">
-            <a href="#about">About</a>
-            <a href="#portfolio">Portofolio</a>
+          <nav
+            id="header-navigation"
+            className="nav-links"
+            aria-label="Main navigation"
+          >
+            <a
+              href="#about"
+              onClick={(event) => {
+                event.preventDefault();
+                setIsSiteMenuOpen(false);
+                menuNavigationRef.current?.("about");
+              }}
+            >
+              About
+            </a>
+            <a
+              href="#portfolio"
+              onClick={(event) => {
+                event.preventDefault();
+                setIsSiteMenuOpen(false);
+                menuNavigationRef.current?.("portfolio");
+              }}
+            >
+              Portofolio
+            </a>
             <a
               href="#skill"
               onClick={(event) => {
                 event.preventDefault();
+                setIsSiteMenuOpen(false);
                 skillNavigationRef.current?.();
               }}
             >
               Skill &amp; Tool
             </a>
-            <a href="#achievement">Achievement</a>
+            <a
+              href="#achievement"
+              onClick={(event) => {
+                event.preventDefault();
+                setIsSiteMenuOpen(false);
+                menuNavigationRef.current?.("achievement");
+              }}
+            >
+              Achievement
+            </a>
+            <a
+              href="#contact"
+              onClick={(event) => {
+                event.preventDefault();
+                setIsSiteMenuOpen(false);
+                contactNavigationRef.current?.();
+              }}
+            >
+              Contact
+            </a>
           </nav>
-
+          <span className="navbar-toggle-spacer" aria-hidden="true" />
         </header>
 
         <div className="hero-content">
@@ -2881,6 +3334,55 @@ export default function Home() {
             <source src="/open-book-transition.mp4" type="video/mp4" />
             Browser Anda tidak mendukung pemutaran video.
           </video>
+          <video
+            ref={bookTransitionReverseVideoRef}
+            className="achievement-transition-video is-hidden"
+            aria-hidden="true"
+            muted
+            playsInline
+            preload="none"
+          >
+            <source
+              src="/open-book-transition-reverse.mp4"
+              type="video/mp4"
+            />
+          </video>
+          <img
+            ref={bookTransitionPhotoRef}
+            className="achievement-transition-photo"
+            src="/bg_buku.png"
+            alt="Open book on wooden table"
+            aria-hidden="true"
+          />
+          <Image
+            id="contact"
+            ref={bookContactPhotoRef}
+            className="achievement-transition-photo achievement-transition-photo--contact is-hidden"
+            src="/book-contact-page.jpeg"
+            alt="Open book with contact details on the left page and copyright on the right"
+            fill
+            sizes="100vw"
+            style={{ objectFit: "cover" }}
+          />
+          <a
+            className="achievement-contact-link achievement-contact-link--email"
+            href="mailto:rafifernanda.career@gmail.com"
+            aria-label="Kirim email ke rafifernanda.career@gmail.com"
+          />
+          <a
+            className="achievement-contact-link achievement-contact-link--instagram"
+            href="https://www.instagram.com/rafifernanda_/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Buka Instagram @rafifernanda_"
+          />
+          <a
+            className="achievement-contact-link achievement-contact-link--phone"
+            href="https://wa.me/625171607162"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Hubungi melalui WhatsApp di +625171607162"
+          />
         </div>
         <div className="achievement-copy">
           <p className="section-kicker">04 / MILESTONES</p>
