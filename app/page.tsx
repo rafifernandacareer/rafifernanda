@@ -38,7 +38,7 @@ const achievementPhotos: AchievementPhoto[] = [
   { label: "Foto di bingkai sebelah kiri", left: 8.6, top: 31.5, width: 8.2, height: 6 },
   { label: "Foto di bingkai atas kiri", left: 23.6, top: 25.1, width: 10.3, height: 7.9 },
   { label: "Foto di bingkai bawah kiri", left: 22.8, top: 36.3, width: 11.7, height: 5.6 },
-  { label: "Foto di bingkai tengah", left: 40.1, top: 31.9, width: 14.5, height: 10.2 },
+  { label: "Foto di bingkai tengah", left: 39.8, top: 31.6, width: 14.5, height: 10.5 },
   {
     label: "Foto di bingkai atas tengah",
     left: 60.8,
