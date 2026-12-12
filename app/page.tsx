@@ -39,7 +39,14 @@ const achievementPhotos: AchievementPhoto[] = [
   { label: "Foto di bingkai atas kiri", left: 23.6, top: 25.1, width: 10.3, height: 7.9 },
   { label: "Foto di bingkai bawah kiri", left: 22.8, top: 36.3, width: 11.7, height: 5.6 },
   { label: "Foto di bingkai tengah", left: 40.1, top: 31.9, width: 14.5, height: 10.2 },
-  { label: "Foto di bingkai atas tengah", left: 60.8, top: 21.9, width: 14.2, height: 10.6 },
+  {
+    label: "Foto di bingkai atas tengah",
+    left: 60.8,
+    top: 21.9,
+    width: 14.2,
+    height: 10.6,
+    src: "/achievement-clock-frame-photo.jpg",
+  },
   { label: "Foto di bingkai hitam", left: 61.3, top: 36.3, width: 13.2, height: 10 },
   {
     label: "Foto proyek konstruksi Rafi Fernanda",
@@ -50,6 +57,11 @@ const achievementPhotos: AchievementPhoto[] = [
     src: "/achievement-professional-photo-frame.jpg",
   },
 ];
+
+const framedAchievementPhotos = achievementPhotos.filter(
+  (photo): photo is AchievementPhoto & { src: string } =>
+    photo.src !== undefined
+);
 
 const toolkitSkills = [
   {
@@ -3304,15 +3316,26 @@ export default function Home() {
         }}
       >
         <div className="achievement-wall" ref={achievementWallRef}>
-          <div className="achievement-frame-photo">
-            <Image
-              src="/achievement-professional-photo-frame.jpg"
-              alt="Rafi Fernanda standing inside a jewelry store"
-              fill
-              sizes="14vw"
-              style={{ objectFit: "cover" }}
-            />
-          </div>
+          {framedAchievementPhotos.map((photo) => (
+            <div
+              className="achievement-frame-photo"
+              key={photo.label}
+              style={{
+                left: `${photo.left}%`,
+                top: `${photo.top}%`,
+                width: `${photo.width}%`,
+                height: `${photo.height}%`,
+              }}
+            >
+              <Image
+                src={photo.src}
+                alt=""
+                fill
+                sizes="14vw"
+                style={{ objectFit: "cover" }}
+              />
+            </div>
+          ))}
           {achievementPhotos.map((photo) => (
             <button
               className="achievement-frame-hit-area"
@@ -3442,15 +3465,26 @@ export default function Home() {
                   : "none",
             }}
           >
-            <div className="achievement-zoom-wall-photo">
-              <Image
-                src="/achievement-professional-photo-frame.jpg"
-                alt=""
-                fill
-                sizes="100vw"
-                style={{ objectFit: "cover" }}
-              />
-            </div>
+            {framedAchievementPhotos.map((photo) => (
+              <div
+                className="achievement-zoom-wall-photo"
+                key={photo.label}
+                style={{
+                  left: `${photo.left}%`,
+                  top: `${photo.top}%`,
+                  width: `${photo.width}%`,
+                  height: `${photo.height}%`,
+                }}
+              >
+                <Image
+                  src={photo.src}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  style={{ objectFit: "cover" }}
+                />
+              </div>
+            ))}
             <AchievementClock gradientId="achievement-clock-face-zoom" />
           </div>
         </div>
