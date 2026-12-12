@@ -3307,7 +3307,7 @@ export default function Home() {
           <div className="achievement-frame-photo">
             <Image
               src="/achievement-professional-photo-frame.jpg"
-              alt="Rafi Fernanda's construction-site model at a competition"
+              alt="Rafi Fernanda standing inside a jewelry store"
               fill
               sizes="14vw"
               style={{ objectFit: "cover" }}
