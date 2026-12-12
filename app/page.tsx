@@ -3198,13 +3198,6 @@ export default function Home() {
                         </section>
                       </div>
                       <div className="portfolio-media-caption">
-                        <a
-                          href={`/projects/${number}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          See more
-                        </a>
                         <span>{isVideo ? "VIDEO" : "PHOTO"}</span>
                       </div>
                     </>

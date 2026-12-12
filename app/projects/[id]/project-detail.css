@@ -10,6 +10,199 @@
   font-family: var(--font-geist-sans), sans-serif;
 }
 
+.project-detail-page--media {
+  position: relative;
+  min-height: 100vh;
+  padding: 0;
+  background: #fff;
+}
+
+.portrait-photo-gallery {
+  display: grid;
+  width: calc(100% - 10mm);
+  max-width: 620px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5mm;
+  margin: 0 auto;
+  padding: 84px 0 5mm;
+}
+
+.project-media-template {
+  display: block;
+  column-count: 4;
+  column-gap: 5mm;
+}
+
+.project-media-placeholder {
+  display: flex;
+  width: 100%;
+  min-height: 120px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5mm;
+  padding: 12px;
+  box-sizing: border-box;
+  break-inside: avoid;
+  border: 1px dashed rgba(25, 25, 25, 0.2);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fafafa, #f1f1f1);
+  color: #777;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.project-media-placeholder-type {
+  color: #444;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.portrait-photo-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5mm;
+}
+
+.portrait-photo-card {
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px;
+  overflow: hidden;
+  break-inside: avoid;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 8px 26px rgba(25, 25, 25, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  cursor: default;
+  font: inherit;
+  text-align: left;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.portrait-photo-card:hover {
+  border-color: rgba(25, 25, 25, 0.18);
+  box-shadow:
+    0 12px 30px rgba(25, 25, 25, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.portrait-photo-card:hover .portrait-photo-image {
+  transform: scale(1.035);
+}
+
+.portrait-photo-card:focus-visible {
+  outline: 2px solid #191919;
+  outline-offset: 3px;
+}
+
+.portrait-photo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  transition: transform 180ms ease;
+}
+
+.portrait-photo-lightbox {
+  position: fixed;
+  z-index: 10002;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 18, 22, 0.88);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.portrait-photo-lightbox-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(90vw, 1200px);
+  max-height: calc(100svh - 48px);
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+}
+
+.portrait-photo-lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.portrait-photo-lightbox-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.project-detail-home {
+  position: fixed;
+  z-index: 10001;
+  top: clamp(18px, 3vw, 28px);
+  left: clamp(18px, 3vw, 28px);
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  color: #242424;
+  box-shadow:
+    0 8px 26px rgba(25, 25, 25, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.project-detail-home:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 12px 30px rgba(25, 25, 25, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.project-detail-home:focus-visible {
+  outline: 2px solid #191919;
+  outline-offset: 3px;
+}
+
 .project-detail-back {
   display: inline-flex;
   width: fit-content;
@@ -79,4 +272,10 @@
   font-size: 14px;
   text-align: center;
   font-family: var(--font-poppins), sans-serif;
+}
+
+@media (max-width: 600px) {
+  .project-media-template {
+    column-count: 2;
+  }
 }
