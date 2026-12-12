@@ -42,9 +42,9 @@ const achievementPhotos: AchievementPhoto[] = [
   {
     label: "Foto di bingkai atas tengah",
     left: 60.7,
-    top: 21.5,
-    width: 14.2,
-    height: 11.4,
+    top: 21.2,
+    width: 15,
+    height: 12,
     src: "/achievement-clock-frame-photo.jpg",
   },
   { label: "Foto di bingkai hitam", left: 61.3, top: 36.3, width: 13.2, height: 10 },
