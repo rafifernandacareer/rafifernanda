@@ -909,6 +909,12 @@ a:focus-visible {
   overflow: hidden;
 }
 
+.achievement-frame-blank {
+  position: absolute;
+  z-index: 1;
+  background: #fff;
+}
+
 .achievement-frame-photo::after {
   position: absolute;
   inset: 0;

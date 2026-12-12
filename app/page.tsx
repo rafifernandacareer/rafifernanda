@@ -62,6 +62,9 @@ const framedAchievementPhotos = achievementPhotos.filter(
   (photo): photo is AchievementPhoto & { src: string } =>
     photo.src !== undefined
 );
+const emptyAchievementPhotos = achievementPhotos.filter(
+  (photo) => photo.src === undefined
+);
 
 const toolkitSkills = [
   {
@@ -3316,6 +3319,19 @@ export default function Home() {
         }}
       >
         <div className="achievement-wall" ref={achievementWallRef}>
+          {emptyAchievementPhotos.map((photo) => (
+            <div
+              aria-hidden="true"
+              className="achievement-frame-blank"
+              key={photo.label}
+              style={{
+                left: `${photo.left}%`,
+                top: `${photo.top}%`,
+                width: `${photo.width}%`,
+                height: `${photo.height}%`,
+              }}
+            />
+          ))}
           {framedAchievementPhotos.map((photo) => (
             <div
               className="achievement-frame-photo"
@@ -3465,6 +3481,19 @@ export default function Home() {
                   : "none",
             }}
           >
+            {emptyAchievementPhotos.map((photo) => (
+              <div
+                aria-hidden="true"
+                className="achievement-frame-blank"
+                key={photo.label}
+                style={{
+                  left: `${photo.left}%`,
+                  top: `${photo.top}%`,
+                  width: `${photo.width}%`,
+                  height: `${photo.height}%`,
+                }}
+              />
+            ))}
             {framedAchievementPhotos.map((photo) => (
               <div
                 className="achievement-zoom-wall-photo"
