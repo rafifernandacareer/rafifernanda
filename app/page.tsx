@@ -41,7 +41,7 @@ const achievementPhotos: AchievementPhoto[] = [
   { label: "Foto di bingkai tengah", left: 39.8, top: 31.6, width: 14.5, height: 10.5 },
   {
     label: "Foto di bingkai atas tengah",
-    left: 60.3,
+    left: 60.7,
     top: 21.5,
     width: 14.2,
     height: 11.4,
