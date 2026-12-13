@@ -1001,6 +1001,28 @@ a:focus-visible {
   cursor: zoom-out;
 }
 
+.achievement-zoom-caption {
+  position: absolute;
+  z-index: 4;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 10%;
+  margin: 0;
+  padding: 1px 4px;
+  background: #fff;
+  color: #071426;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 .achievement-zoom-wall {
   position: absolute;
   overflow: hidden;
@@ -1026,6 +1048,7 @@ a:focus-visible {
 
 .achievement-zoom-wall-photo {
   position: absolute;
+  container-type: size;
   top: 28.5%;
   left: 80%;
   width: 16.5%;

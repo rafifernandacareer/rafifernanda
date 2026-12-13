@@ -17,6 +17,7 @@ type Orb = {
 
 type AchievementPhoto = {
   label: string;
+  description?: string;
   left: number;
   top: number;
   width: number;
@@ -35,21 +36,58 @@ type AchievementZoom = {
 type MenuNavigationTarget = "home" | "about" | "portfolio" | "achievement";
 
 const achievementPhotos: AchievementPhoto[] = [
-  { label: "Foto di bingkai sebelah kiri", left: 8.6, top: 31.5, width: 8.2, height: 6 },
-  { label: "Foto di bingkai atas kiri", left: 23.6, top: 25.1, width: 10.3, height: 7.9 },
+  {
+    label: "Foto di bingkai sebelah kiri",
+    description: "Online Food Business SEGERIN 2024 - Present",
+    left: 8.6,
+    top: 31.5,
+    width: 8.2,
+    height: 6,
+    src: "/achievement-segerin.jpg",
+  },
+  {
+    label: "Foto di bingkai atas kiri",
+    description:
+      "Data Collection Freelance at ConsultBae India Pvt Ltd. 2026",
+    left: 23.6,
+    top: 25.1,
+    width: 10.3,
+    height: 7.9,
+    src: "/achievement-consultbae.jpg",
+  },
   { label: "Foto di bingkai bawah kiri", left: 22.8, top: 36.3, width: 11.7, height: 5.6 },
-  { label: "Foto di bingkai tengah", left: 39.8, top: 31.6, width: 14.5, height: 10.5 },
+  {
+    label: "Foto di bingkai tengah",
+    description:
+      "Bisnis Custom Perhiasan Fernanda Jewelry 2023 - Sekarang",
+    left: 39.8,
+    top: 31.6,
+    width: 14.5,
+    height: 10.5,
+    src: "/achievement-fernanda-jewelry.jpg",
+  },
   {
     label: "Foto di bingkai atas tengah",
+    description: "Kegiatan Magang di Toko Mas Leo Putra 2022",
     left: 60.3,
     top: 21.2,
     width: 15.4,
     height: 12,
     src: "/achievement-clock-frame-photo.jpg",
   },
-  { label: "Foto di bingkai hitam", left: 61.3, top: 36.3, width: 13.2, height: 10 },
+  {
+    label: "Foto di bingkai hitam",
+    description: "Bisnis Game Online Fiper Store 2021 - Sekarang",
+    left: 61.3,
+    top: 36.3,
+    width: 13.2,
+    height: 10,
+    src: "/achievement-fiper-store.jpg",
+  },
   {
     label: "Foto proyek konstruksi Rafi Fernanda",
+    description:
+      "Juara 1 Foto Konstruksi Indonesia oleh KemenPUPR dan LPJK 2019",
     left: 80,
     top: 28.5,
     width: 16.5,
@@ -3441,7 +3479,7 @@ export default function Home() {
           ref={achievementZoomLayerRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`Foto diperbesar: ${achievementZoom.photo.label}. Klik atau tekan Escape untuk kembali.`}
+          aria-label={`Foto diperbesar: ${achievementZoom.photo.label}.${achievementZoom.photo.description ? ` ${achievementZoom.photo.description}.` : ""} Klik atau tekan Escape untuk kembali.`}
           tabIndex={-1}
           onClick={(event) => {
             if (event.target === event.currentTarget) {
@@ -3505,6 +3543,17 @@ export default function Home() {
                   sizes="100vw"
                   style={{ objectFit: "cover" }}
                 />
+                {photo.label === achievementZoom.photo.label &&
+                  photo.description && (
+                    <p
+                      className="achievement-zoom-caption"
+                      style={{
+                        fontSize: `min(3.5cqh, ${(280 / photo.description.length).toFixed(2)}cqw)`,
+                      }}
+                    >
+                      {photo.description}
+                    </p>
+                  )}
               </div>
             ))}
             <AchievementClock gradientId="achievement-clock-face-zoom" />
