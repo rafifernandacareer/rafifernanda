@@ -19,8 +19,10 @@ const translations = {
     chooseLanguage: "Choose your language",
     languageEnglish: "English",
     languageIndonesian: "Indonesian",
+    closeLanguagePrompt: "Close language prompt",
     dialogDescription:
       "This website is fully automatic or semi-automatic. You can click on media to get more detail.",
+    desktopExperienceNote: "Use a desktop for the best experience.",
     home: "Home",
     about: "About",
     portfolio: "Portfolio",
@@ -148,8 +150,10 @@ const translations = {
     chooseLanguage: "Pilih bahasa",
     languageEnglish: "Inggris",
     languageIndonesian: "Indonesia",
+    closeLanguagePrompt: "Tutup pilihan bahasa",
     dialogDescription:
       "Website ini sepenuhnya otomatis atau semi-otomatis. Anda dapat mengeklik media untuk melihat detail lebih lanjut.",
+    desktopExperienceNote: "Gunakan desktop untuk pengalaman terbaik.",
     home: "Beranda",
     about: "Tentang",
     portfolio: "Portofolio",
@@ -466,8 +470,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event("site-language-change"));
   }, []);
   const [isPromptOpen, setIsPromptOpen] = useState(true);
+  const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
   const englishButtonRef = useRef<HTMLButtonElement>(null);
   const indonesianButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const t = translations[language];
 
   useEffect(() => {
@@ -485,9 +491,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     };
   }, [isPromptOpen]);
 
+  useEffect(() => {
+    if (hasSelectedLanguage) closeButtonRef.current?.focus();
+  }, [hasSelectedLanguage]);
+
   const chooseLanguage = (selectedLanguage: Language) => {
     setLanguage(selectedLanguage);
-    setIsPromptOpen(false);
+    setHasSelectedLanguage(true);
   };
 
   return (
@@ -503,6 +513,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
             aria-describedby="language-dialog-description"
             onKeyDown={(event) => {
               if (event.key !== "Tab") return;
+              if (hasSelectedLanguage) {
+                if (
+                  event.shiftKey &&
+                  document.activeElement === closeButtonRef.current
+                ) {
+                  event.preventDefault();
+                  indonesianButtonRef.current?.focus();
+                } else if (
+                  event.shiftKey &&
+                  document.activeElement === englishButtonRef.current
+                ) {
+                  event.preventDefault();
+                  closeButtonRef.current?.focus();
+                } else if (
+                  !event.shiftKey &&
+                  document.activeElement === indonesianButtonRef.current
+                ) {
+                  event.preventDefault();
+                  closeButtonRef.current?.focus();
+                }
+                return;
+              }
               if (event.shiftKey && document.activeElement === englishButtonRef.current) {
                 event.preventDefault();
                 indonesianButtonRef.current?.focus();
@@ -515,6 +547,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
               }
             }}
           >
+            {hasSelectedLanguage && (
+              <button
+                ref={closeButtonRef}
+                className="language-dialog-close"
+                type="button"
+                aria-label={t.closeLanguagePrompt}
+                title={t.closeLanguagePrompt}
+                onClick={() => setIsPromptOpen(false)}
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
             <h1 id="language-dialog-title">Hello..!!!</h1>
             <p className="language-dialog-prompt">{t.chooseLanguage}</p>
             <div
@@ -553,6 +597,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
             </div>
             <p id="language-dialog-description">
               {t.dialogDescription}
+              <br />
+              {t.desktopExperienceNote}
             </p>
           </section>
         </div>
