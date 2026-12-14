@@ -41,7 +41,7 @@ const translations = {
     available: "AVAILABLE FOR OPPORTUNITIES",
     heroEyebrow: "CREATIVE ENTREPRENEUR · DIGITAL EXPLORER",
     heroTitle: "Turning ideas",
-    heroTitleAccent: "experiences.",
+    heroTitleAccent: "into experiences.",
     heroDescription:
       "I create digital experiences that blend thoughtful design, creative technology, and a little bit of magic.",
     exploreSite: "Auto Explore Site",
