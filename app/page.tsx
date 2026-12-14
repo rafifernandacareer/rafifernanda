@@ -2,6 +2,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import "./portfolio.css";
 
@@ -3254,7 +3255,7 @@ export default function Home() {
                                     : index === 3
                                       ? "/portfolio-project-04.jpg"
                                       : index === 4
-                                        ? "/portfolio-project-05.jpg"
+                                        ? "/portfolio-project-05.png"
                                         : index === 5
                                           ? "/portfolio-project-06.jpg"
                                           : index === 6
@@ -3273,7 +3274,7 @@ export default function Home() {
                                     : index === 3
                                       ? "Potret wisudawati mengenakan toga dan busana biru."
                                       : index === 4
-                                        ? "Desain kartu autentik Fernanda Jewelry menampilkan cincin berlian."
+                                        ? "Banner promosi minuman Segerin dengan tiga varian minuman."
                                         : index === 5
                                           ? "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
                                           : index === 6
@@ -3315,13 +3316,7 @@ export default function Home() {
                         <div className="portfolio-media-placeholder" />
                       )}
                       <div className="portfolio-media-caption">
-                        <a
-                          href={`/projects/${number}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          See more
-                        </a>
+                        <Link href={`/projects/${number}`}>See more</Link>
                         <span>{mediaCategory}</span>
                       </div>
                     </>

@@ -1,7 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+const ProjectStlViewer = dynamic(() => import("./project-stl-viewer"), {
+  ssr: false,
+  loading: () => (
+    <div className="project-media-model-loading" role="status">
+      Loading 3D viewer…
+    </div>
+  ),
+});
 
 const mediaSlots = [
   { type: "PHOTO", aspectRatio: "3 / 4" },
@@ -13,6 +29,315 @@ const mediaSlots = [
   { type: "PHOTO", aspectRatio: "1 / 1" },
   { type: "VIDEO", aspectRatio: "16 / 9" },
   { type: "PHOTO", aspectRatio: "4 / 5" },
+] as const;
+
+const projectOneMedia = [
+  {
+    type: "PHOTO",
+    src: "/project-01-mosque-facade.jpg",
+    alt: "Fasad masjid dengan kubah, ornamen geometris, dan langit biru.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-01-mosque-minaret.jpg",
+    alt: "Menara masjid menjulang di bawah langit biru.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-01-traffic-light.jpg",
+    alt: "Lampu lalu lintas menyala merah di bawah langit mendung dengan kabel listrik.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/portfolio-project-01.jpg",
+    alt: "Perahu dan pantulan bendera merah putih di tepi pantai.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-01-city-park-performer.jpg",
+    alt: "Pengunjung berkostum robot di area Taman Kota Kuningan.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-01-floodlights.jpg",
+    alt: "Lampu sorot tinggi terlihat di bawah langit mendung.",
+    width: 768,
+    height: 768,
+  },
+] as const;
+
+const projectTwoMedia = [
+  {
+    type: "PHOTO",
+    src: "/project-02-city-park-overview.jpg",
+    alt: "Keramaian pagi di Taman Kota Kuningan.",
+    width: 769,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-02-red-stairs.jpg",
+    alt: "Pengunjung di tangga merah Taman Kota Kuningan.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-02-tunnel-construction.jpg",
+    alt: "Pembangunan terowongan dan struktur jalan di kawasan perbukitan.",
+    width: 1361,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-02-night-sky-mosque.jpg",
+    alt: "Langit malam ungu berbintang di atas permukiman dan menara masjid.",
+    width: 1023,
+    height: 768,
+  },
+] as const;
+
+const projectFiveMedia = [
+  {
+    type: "PHOTO",
+    src: "/project-05-fiper-store-logo.png",
+    alt: "Logo Fiper Store hitam pada latar putih.",
+    width: 768,
+    height: 960,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-codm-weapon-promo.png",
+    alt: "Poster promo Call of Duty Mobile dengan senjata legendaris.",
+    width: 768,
+    height: 960,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-hey-sa-logo.png",
+    alt: "Logo Hey Sa berwarna pirus.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-banner.png",
+    alt: "Banner SegeRin dengan judul Segar Setiap Saat.",
+    width: 3325,
+    height: 491,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-rf-monogram.png",
+    alt: "Logo monogram RF hitam.",
+    width: 1152,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-custom-ring-promo.jpg",
+    alt: "Poster promosi desain cincin custom Fernanda Jewelry.",
+    width: 768,
+    height: 1024,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-leo-putra-ring-ad.png",
+    alt: "Poster produk cincin emas dari Toko Mas Leo Putra.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-leo-putra-pendant-ad.png",
+    alt: "Poster kalung emas dari Toko Mas Leo Putra.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-drinks-promo.png",
+    alt: "Poster promosi menu minuman SegeRin.",
+    width: 768,
+    height: 1379,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-fruit-drinks.png",
+    alt: "Poster promosi tiga varian minuman SegeRin.",
+    width: 1228,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-milo-promo.png",
+    alt: "Poster promo Milo SegeRin.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-qris-promo.png",
+    alt: "Poster pembayaran QRIS SegeRin.",
+    width: 768,
+    height: 1172,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-sugar-options.png",
+    alt: "Infografik pilihan kadar gula minuman SegeRin.",
+    width: 1152,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-fernanda-jewelry-logo.jpg",
+    alt: "Logo Fernanda Jewelry berwarna biru.",
+    width: 847,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-ring-color-options.jpg",
+    alt: "Poster pilihan warna cincin emas, rose gold, dan perak.",
+    width: 771,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-gemstone-promo.jpg",
+    alt: "Poster pilihan batu permata imitasi, mulia, dan berlian.",
+    width: 768,
+    height: 1024,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-ring-size-chart.jpg",
+    alt: "Tabel ukuran cincin berdasarkan keliling dan diameter.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-ring-measuring-guide.jpg",
+    alt: "Panduan mengukur jari untuk menentukan ukuran cincin.",
+    width: 768,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-sausage-product.jpg",
+    alt: "Foto produk sosis SegeRin dalam kemasan.",
+    width: 1211,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-fries-product.jpg",
+    alt: "Foto produk kentang goreng SegeRin.",
+    width: 1211,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-05-segerin-nuggets-product.jpg",
+    alt: "Foto produk nugget SegeRin dalam kemasan.",
+    width: 1211,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-authentic-card.jpeg",
+    alt: "Desain kartu autentik Fernanda Jewelry.",
+    width: 1224,
+    height: 768,
+  },
+] as const;
+
+const projectSixMedia = [
+  {
+    type: "PHOTO",
+    src: "/project-06-fantasy-battle.jpg",
+    alt: "Ilustrasi pertarungan fantasi antara pendekar berzirah ungu dan makhluk yang terikat rantai.",
+    width: 1080,
+    height: 648,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-06-golden-warrior.jpg",
+    alt: "Ilustrasi pendekar fantasi berbusana putih dan emas di tengah hutan berkabut.",
+    width: 768,
+    height: 961,
+  },
+] as const;
+
+const projectSevenMedia = [
+  {
+    type: "MODEL",
+    src: "/project-07-model-01.stl",
+    preview: "/project-07-model-01-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-02.stl",
+    preview: "/project-07-model-02-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-03.stl",
+    preview: "/project-07-model-03-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-04.stl",
+    preview: "/project-07-model-04-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-05.stl",
+    preview: "/project-07-model-05-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-06.stl",
+    preview: "/project-07-model-06-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-07.stl",
+    preview: "/project-07-model-07-preview.png",
+    width: 512,
+    height: 512,
+  },
+  {
+    type: "MODEL",
+    src: "/project-07-model-08.stl",
+    preview: "/project-07-model-08-preview.png",
+    width: 512,
+    height: 512,
+  },
 ] as const;
 
 const projectNineMedia = [
@@ -109,9 +434,16 @@ const projectNineMedia = [
   },
 ] as const;
 
-type ProjectMedia = (typeof projectNineMedia)[number];
+type ProjectMedia =
+  | (typeof projectOneMedia)[number]
+  | (typeof projectTwoMedia)[number]
+  | (typeof projectFiveMedia)[number]
+  | (typeof projectSixMedia)[number]
+  | (typeof projectSevenMedia)[number]
+  | (typeof projectNineMedia)[number];
 type ProjectPhoto = Extract<ProjectMedia, { type: "PHOTO" }>;
 type ProjectVideo = Extract<ProjectMedia, { type: "VIDEO" }>;
+type ProjectModel = Extract<ProjectMedia, { type: "MODEL" }>;
 type ProjectMediaLayout = {
   columns: ProjectMedia[][];
   columnRatios: number[];
@@ -121,7 +453,7 @@ const emptyProjectMediaLayout: ProjectMediaLayout = {
   columns: [[]],
   columnRatios: [1],
 };
-let clientProjectMediaLayout: ProjectMediaLayout | null = null;
+const clientProjectMediaLayouts = new Map<string, ProjectMediaLayout>();
 
 function shuffleItems<T>(items: readonly T[]): T[] {
   const shuffledItems = [...items];
@@ -135,8 +467,10 @@ function shuffleItems<T>(items: readonly T[]): T[] {
   return shuffledItems;
 }
 
-function createProjectMediaLayout(): ProjectMediaLayout {
-  const shuffledMedia = shuffleItems(projectNineMedia);
+function createProjectMediaLayout(
+  media: readonly ProjectMedia[]
+): ProjectMediaLayout {
+  const shuffledMedia = shuffleItems(media);
   const columnRatios = shuffleItems(
     window.innerWidth <= 600 ? [0.8, 1.2] : [0.65, 0.8, 1, 1.25]
   );
@@ -172,10 +506,26 @@ function createProjectMediaLayout(): ProjectMediaLayout {
   return { columns, columnRatios };
 }
 
-function getClientProjectMediaLayout(): ProjectMediaLayout {
+function getClientProjectMediaLayout(projectId: string): ProjectMediaLayout {
   if (typeof window === "undefined") return emptyProjectMediaLayout;
-  clientProjectMediaLayout ??= createProjectMediaLayout();
-  return clientProjectMediaLayout;
+  const cachedLayout = clientProjectMediaLayouts.get(projectId);
+  if (cachedLayout) return cachedLayout;
+
+  const media =
+    projectId === "01"
+      ? projectOneMedia
+      : projectId === "02"
+        ? projectTwoMedia
+        : projectId === "05"
+          ? projectFiveMedia
+          : projectId === "06"
+            ? projectSixMedia
+            : projectId === "07"
+              ? projectSevenMedia
+              : projectNineMedia;
+  const layout = createProjectMediaLayout(media);
+  clientProjectMediaLayouts.set(projectId, layout);
+  return layout;
 }
 
 function getServerProjectMediaLayout(): ProjectMediaLayout {
@@ -191,13 +541,17 @@ export default function ProjectMediaTemplate({
 }: {
   projectId: string;
 }) {
+  const getMediaLayout = useCallback(
+    () => getClientProjectMediaLayout(projectId),
+    [projectId]
+  );
   const mediaLayout = useSyncExternalStore(
     subscribeToProjectMediaLayout,
-    getClientProjectMediaLayout,
+    getMediaLayout,
     getServerProjectMediaLayout
   );
   const [selectedMedia, setSelectedMedia] = useState<
-    ProjectPhoto | ProjectVideo | null
+    ProjectPhoto | ProjectVideo | ProjectModel | null
   >(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -219,7 +573,14 @@ export default function ProjectMediaTemplate({
     };
   }, [selectedMedia]);
 
-  if (projectId !== "09") {
+  if (
+    projectId !== "01" &&
+    projectId !== "02" &&
+    projectId !== "05" &&
+    projectId !== "06" &&
+    projectId !== "07" &&
+    projectId !== "09"
+  ) {
     return (
       <div
         className="portrait-photo-gallery project-media-template project-media-template--placeholder"
@@ -263,26 +624,53 @@ export default function ProjectMediaTemplate({
             role="list"
             aria-label={`Media Project ${projectId}, kolom ${columnIndex + 1}`}
           >
-            {column.map((media) =>
-              media.type === "VIDEO" ? (
-                <button
-                  className="portrait-photo-card project-media-video-card"
-                  key={media.src}
-                  type="button"
-                  role="listitem"
-                  aria-label={`Perbesar video: ${media.title}`}
-                  onClick={() => setSelectedMedia(media)}
-                >
-                  <video
-                    className="project-media-video"
-                    playsInline
-                    muted
-                    preload="metadata"
-                    aria-hidden="true"
-                    src={media.src}
-                  />
-                </button>
-              ) : (
+            {column.map((media) => {
+              if (media.type === "VIDEO") {
+                return (
+                  <button
+                    className="portrait-photo-card project-media-video-card"
+                    key={media.src}
+                    type="button"
+                    role="listitem"
+                    aria-label={`Perbesar video: ${media.title}`}
+                    onClick={() => setSelectedMedia(media)}
+                  >
+                    <video
+                      className="project-media-video"
+                      playsInline
+                      muted
+                      preload="metadata"
+                      aria-hidden="true"
+                      src={media.src}
+                    />
+                  </button>
+                );
+              }
+
+              if (media.type === "MODEL") {
+                return (
+                  <button
+                    className="portrait-photo-card project-media-model-card"
+                    key={media.src}
+                    type="button"
+                    role="listitem"
+                    aria-label="Open 3D model preview"
+                    onClick={() => setSelectedMedia(media)}
+                  >
+                    <Image
+                      className="portrait-photo-image"
+                      src={media.preview}
+                      alt=""
+                      width={media.width}
+                      height={media.height}
+                      sizes="(max-width: 600px) 50vw, 25vw"
+                      loading="eager"
+                    />
+                  </button>
+                );
+              }
+
+              return (
                 <button
                   className="portrait-photo-card"
                   key={media.src}
@@ -301,8 +689,8 @@ export default function ProjectMediaTemplate({
                     loading="eager"
                   />
                 </button>
-              )
-            )}
+              );
+            })}
           </div>
         ))}
       </div>
@@ -314,7 +702,9 @@ export default function ProjectMediaTemplate({
           aria-label={
             selectedMedia.type === "VIDEO"
               ? `Video diperbesar: ${selectedMedia.title}`
-              : `Foto diperbesar: ${selectedMedia.alt}`
+              : selectedMedia.type === "MODEL"
+                ? "Interactive 3D model"
+                : `Foto diperbesar: ${selectedMedia.alt}`
           }
           onClick={() => setSelectedMedia(null)}
         >
@@ -337,6 +727,11 @@ export default function ProjectMediaTemplate({
               aria-label={selectedMedia.title}
               src={selectedMedia.src}
               onClick={(event) => event.stopPropagation()}
+            />
+          ) : selectedMedia.type === "MODEL" ? (
+            <ProjectStlViewer
+              key={selectedMedia.src}
+              src={selectedMedia.src}
             />
           ) : (
             <Image
