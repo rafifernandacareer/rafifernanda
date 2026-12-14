@@ -16,12 +16,14 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { useLanguage } from "../../language";
 
 type ProjectStlViewerProps = {
   src: string;
 };
 
 export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
+  const { t } = useLanguage();
   const stageRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
@@ -47,8 +49,8 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
     } catch (error) {
       const message =
         error instanceof Error
-          ? `WebGL is unavailable: ${error.message}`
-          : "WebGL is unavailable in this browser.";
+          ? `${t.webglUnavailable} (${error.message})`
+          : t.webglUnavailable;
       const errorFrame = window.requestAnimationFrame(() => {
         if (cancelled) return;
         setErrorMessage(message);
@@ -118,14 +120,14 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
         geometry.computeBoundingBox();
         const bounds = geometry.boundingBox;
         if (!bounds) {
-          throw new Error("This STL file does not contain a 3D model.");
+          throw new Error(t.invalidModel);
         }
 
         const center = bounds.getCenter(new Vector3());
         const size = bounds.getSize(new Vector3());
         const maxDimension = Math.max(size.x, size.y, size.z);
         if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
-          throw new Error("This STL file has invalid model dimensions.");
+          throw new Error(t.invalidDimensions);
         }
 
         geometry.translate(-center.x, -center.y, -center.z);
@@ -152,7 +154,7 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : "This STL file could not be displayed."
+          : t.modelDisplayFailed
         );
       }
     };
@@ -161,7 +163,9 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
       try {
         const response = await fetch(src, { signal: abortController.signal });
         if (!response.ok) {
-          throw new Error(`The STL model could not be loaded (${response.status}).`);
+          throw new Error(
+            t.modelLoadStatus.replace("{status}", String(response.status))
+          );
         }
 
         const totalBytes = Number(response.headers.get("content-length")) || 0;
@@ -217,7 +221,7 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
         setErrorMessage(
           error instanceof Error
             ? error.message
-            : "The STL model could not be loaded."
+            : t.modelLoadFailed
         );
       }
     })();
@@ -233,7 +237,15 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [src]);
+  }, [
+    src,
+    t.invalidDimensions,
+    t.invalidModel,
+    t.modelDisplayFailed,
+    t.modelLoadFailed,
+    t.modelLoadStatus,
+    t.webglUnavailable,
+  ]);
 
   return (
     <div
@@ -250,8 +262,8 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
             {status === "error"
               ? errorMessage
               : progress === null
-                ? "Loading 3D model…"
-                : `Loading 3D model… ${progress}%`}
+                ? t.loadingModel
+                : `${t.loadingModel} ${progress}%`}
           </div>
         )}
       </div>

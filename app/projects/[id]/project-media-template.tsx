@@ -9,14 +9,23 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {
+  localizeMediaDescription,
+  useLanguage,
+} from "../../language";
+
+function ProjectModelLoading() {
+  const { t } = useLanguage();
+  return (
+    <div className="project-media-model-loading" role="status">
+      {t.loadingViewer}
+    </div>
+  );
+}
 
 const ProjectStlViewer = dynamic(() => import("./project-stl-viewer"), {
   ssr: false,
-  loading: () => (
-    <div className="project-media-model-loading" role="status">
-      Loading 3D viewer…
-    </div>
-  ),
+  loading: ProjectModelLoading,
 });
 
 const mediaSlots = [
@@ -541,6 +550,7 @@ export default function ProjectMediaTemplate({
 }: {
   projectId: string;
 }) {
+  const { language, t } = useLanguage();
   const getMediaLayout = useCallback(
     () => getClientProjectMediaLayout(projectId),
     [projectId]
@@ -585,20 +595,22 @@ export default function ProjectMediaTemplate({
       <div
         className="portrait-photo-gallery project-media-template project-media-template--placeholder"
         role="list"
-        aria-label={`Template media Project ${projectId}`}
+        aria-label={`${t.mediaTemplate} ${projectId}`}
       >
         {mediaSlots.map((media, index) => (
           <div
             className="project-media-placeholder"
             key={`${media.type}-${index}`}
             role="listitem"
-            aria-label={`${media.type} ${index + 1}, Project ${projectId}`}
+            aria-label={`${media.type === "VIDEO" ? t.video : t.photo} ${index + 1}, ${t.project} ${projectId}`}
             style={{ aspectRatio: media.aspectRatio }}
           >
             <span className="project-media-placeholder-type">
-              {media.type}
+              {media.type === "VIDEO" ? t.video.toUpperCase() : t.photo.toUpperCase()}
             </span>
-            <span>PROJECT {projectId}</span>
+            <span>
+              {t.project.toUpperCase()} {projectId}
+            </span>
           </div>
         ))}
       </div>
@@ -609,7 +621,7 @@ export default function ProjectMediaTemplate({
     <>
       <div
         className="portrait-photo-gallery project-media-template"
-        aria-label={`Media Project ${projectId}`}
+        aria-label={`${t.mediaGallery} ${projectId}`}
         data-columns={mediaLayout.columns.length}
         style={{
           gridTemplateColumns: mediaLayout.columnRatios
@@ -622,7 +634,7 @@ export default function ProjectMediaTemplate({
             className="portrait-photo-column"
             key={columnIndex}
             role="list"
-            aria-label={`Media Project ${projectId}, kolom ${columnIndex + 1}`}
+            aria-label={`${t.mediaGallery} ${projectId}, ${t.column} ${columnIndex + 1}`}
           >
             {column.map((media) => {
               if (media.type === "VIDEO") {
@@ -632,7 +644,7 @@ export default function ProjectMediaTemplate({
                     key={media.src}
                     type="button"
                     role="listitem"
-                    aria-label={`Perbesar video: ${media.title}`}
+                    aria-label={`${t.enlargeVideo}: ${localizeMediaDescription(media.title, language)}`}
                     onClick={() => setSelectedMedia(media)}
                   >
                     <video
@@ -654,7 +666,7 @@ export default function ProjectMediaTemplate({
                     key={media.src}
                     type="button"
                     role="listitem"
-                    aria-label="Open 3D model preview"
+                    aria-label={t.open3DModel}
                     onClick={() => setSelectedMedia(media)}
                   >
                     <Image
@@ -676,13 +688,13 @@ export default function ProjectMediaTemplate({
                   key={media.src}
                   type="button"
                   role="listitem"
-                  aria-label={`Perbesar foto: ${media.alt}`}
+                  aria-label={`${t.enlargePhoto}: ${localizeMediaDescription(media.alt, language)}`}
                   onClick={() => setSelectedMedia(media)}
                 >
                   <Image
                     className="portrait-photo-image"
                     src={media.src}
-                    alt={media.alt}
+                    alt={localizeMediaDescription(media.alt, language)}
                     width={media.width}
                     height={media.height}
                     sizes="(max-width: 600px) 50vw, 25vw"
@@ -701,17 +713,17 @@ export default function ProjectMediaTemplate({
           aria-modal="true"
           aria-label={
             selectedMedia.type === "VIDEO"
-              ? `Video diperbesar: ${selectedMedia.title}`
+              ? `${t.enlargedVideo}: ${localizeMediaDescription(selectedMedia.title, language)}`
               : selectedMedia.type === "MODEL"
-                ? "Interactive 3D model"
-                : `Foto diperbesar: ${selectedMedia.alt}`
+                ? t.interactive3DModel
+                : `${t.enlargedPhoto}: ${localizeMediaDescription(selectedMedia.alt, language)}`
           }
           onClick={() => setSelectedMedia(null)}
         >
           <button
             className="portrait-photo-lightbox-close"
             type="button"
-            aria-label="Tutup media"
+            aria-label={t.closeMedia}
             ref={closeButtonRef}
             onClick={() => setSelectedMedia(null)}
           >
@@ -724,7 +736,7 @@ export default function ProjectMediaTemplate({
               autoPlay
               playsInline
               preload="metadata"
-              aria-label={selectedMedia.title}
+              aria-label={localizeMediaDescription(selectedMedia.title, language)}
               src={selectedMedia.src}
               onClick={(event) => event.stopPropagation()}
             />
@@ -737,7 +749,7 @@ export default function ProjectMediaTemplate({
             <Image
               className="portrait-photo-lightbox-image"
               src={selectedMedia.src}
-              alt={selectedMedia.alt}
+              alt={localizeMediaDescription(selectedMedia.alt, language)}
               width={selectedMedia.width}
               height={selectedMedia.height}
               sizes="90vw"

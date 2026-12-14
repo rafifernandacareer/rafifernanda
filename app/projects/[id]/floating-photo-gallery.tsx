@@ -2,6 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  localizeMediaDescription,
+  useLanguage,
+} from "../../language";
 
 const photos = [
   {
@@ -141,6 +145,7 @@ function subscribeToPhotoAlbum() {
 }
 
 export default function PortraitPhotoAlbum() {
+  const { language, t } = useLanguage();
   const photoAlbum = useSyncExternalStore(
     subscribeToPhotoAlbum,
     getClientPhotoAlbum,
@@ -171,7 +176,7 @@ export default function PortraitPhotoAlbum() {
     <>
       <div
         className="portrait-photo-gallery"
-        aria-label="Portrait photo album"
+        aria-label={t.portraitAlbum}
         data-columns={photoAlbum.columns.length}
         style={{
           gridTemplateColumns: photoAlbum.columnRatios
@@ -184,7 +189,7 @@ export default function PortraitPhotoAlbum() {
             className="portrait-photo-column"
             key={columnIndex}
             role="list"
-            aria-label={`Photo column ${columnIndex + 1}`}
+            aria-label={`${t.portraitAlbum}, ${t.column} ${columnIndex + 1}`}
           >
             {column.map((photo) => (
               <button
@@ -192,13 +197,13 @@ export default function PortraitPhotoAlbum() {
                 key={photo.src}
                 type="button"
                 role="listitem"
-                aria-label={`Perbesar foto: ${photo.alt}`}
+                aria-label={`${t.enlargePhoto}: ${localizeMediaDescription(photo.alt, language)}`}
                 onClick={() => setSelectedPhoto(photo)}
               >
                 <Image
                   className="portrait-photo-image"
                   src={photo.src}
-                  alt={photo.alt}
+                  alt={localizeMediaDescription(photo.alt, language)}
                   width={photo.width}
                   height={photo.height}
                   sizes="(max-width: 600px) 50vw, 25vw"
@@ -214,13 +219,13 @@ export default function PortraitPhotoAlbum() {
           className="portrait-photo-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={`Foto diperbesar: ${selectedPhoto.alt}`}
+          aria-label={`${t.enlargedPhoto}: ${localizeMediaDescription(selectedPhoto.alt, language)}`}
           onClick={() => setSelectedPhoto(null)}
         >
           <button
             className="portrait-photo-lightbox-close"
             type="button"
-            aria-label="Tutup foto"
+            aria-label={t.closePhoto}
             ref={closeButtonRef}
             onClick={() => setSelectedPhoto(null)}
           >
@@ -229,7 +234,7 @@ export default function PortraitPhotoAlbum() {
           <Image
             className="portrait-photo-lightbox-image"
             src={selectedPhoto.src}
-            alt={selectedPhoto.alt}
+            alt={localizeMediaDescription(selectedPhoto.alt, language)}
             width={selectedPhoto.width}
             height={selectedPhoto.height}
             sizes="90vw"

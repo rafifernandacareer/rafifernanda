@@ -4,6 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { translateSkillName, useLanguage } from "./language";
 import "./portfolio.css";
 
 type Orb = {
@@ -314,6 +315,7 @@ function AchievementClock({
 }
 
 export default function Home() {
+  const { language, t } = useLanguage();
   const fieldRef = useRef<HTMLDivElement>(null);
   const skillNavigationRef = useRef<(() => void) | null>(null);
   const menuNavigationRef =
@@ -327,9 +329,20 @@ export default function Home() {
   const bookContactPhotoRef = useRef<HTMLImageElement>(null);
   const siteMenuToggleRef = useRef<HTMLButtonElement>(null);
   const contactNavigationRef = useRef<(() => void) | null>(null);
+  const autoplayLabelsRef = useRef({
+    play: t.playAutoplay,
+    pause: t.pauseAutoplay,
+  });
   const [isSiteMenuOpen, setIsSiteMenuOpen] = useState(false);
   const [achievementZoom, setAchievementZoom] =
     useState<AchievementZoom | null>(null);
+
+  useEffect(() => {
+    autoplayLabelsRef.current = {
+      play: t.playAutoplay,
+      pause: t.pauseAutoplay,
+    };
+  }, [t.playAutoplay, t.pauseAutoplay]);
 
   useEffect(() => {
     if (achievementZoom?.phase !== "opening") return;
@@ -1987,8 +2000,9 @@ export default function Home() {
     function updateAutoplayControl() {
       if (!autoplayScrollButton) return;
 
-      const action = isAutoplaySequenceActive ? "Pause" : "Play";
-      const label = `${action} site autoplay`;
+      const label = isAutoplaySequenceActive
+        ? autoplayLabelsRef.current.pause
+        : autoplayLabelsRef.current.play;
       autoplayScrollButton.classList.toggle(
         "is-playing",
         isAutoplaySequenceActive
@@ -2687,7 +2701,7 @@ export default function Home() {
           ref={siteMenuToggleRef}
           className="site-menu-toggle"
           type="button"
-          aria-label={isSiteMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={isSiteMenuOpen ? t.closeMenu : t.openMenu}
           aria-expanded={isSiteMenuOpen}
           aria-controls="site-menu-panel"
           onClick={() => setIsSiteMenuOpen((isOpen) => !isOpen)}
@@ -2710,7 +2724,7 @@ export default function Home() {
         <nav
           id="site-menu-panel"
           className={`site-menu-panel${isSiteMenuOpen ? " is-open" : ""}`}
-          aria-label="Quick navigation"
+          aria-label={t.quickNavigation}
           aria-hidden={!isSiteMenuOpen}
           inert={!isSiteMenuOpen}
         >
@@ -2722,7 +2736,7 @@ export default function Home() {
               menuNavigationRef.current?.("home");
             }}
           >
-            Home
+            {t.home}
           </a>
           <a
             href="#about"
@@ -2732,7 +2746,7 @@ export default function Home() {
               menuNavigationRef.current?.("about");
             }}
           >
-            About
+            {t.about}
           </a>
           <a
             href="#portfolio"
@@ -2742,7 +2756,7 @@ export default function Home() {
               menuNavigationRef.current?.("portfolio");
             }}
           >
-            Portofolio
+            {t.portfolio}
           </a>
           <a
             href="#skill"
@@ -2752,7 +2766,7 @@ export default function Home() {
               skillNavigationRef.current?.();
             }}
           >
-            Skill &amp; Tool
+            {t.skills}
           </a>
           <a
             href="#achievement"
@@ -2762,7 +2776,7 @@ export default function Home() {
               menuNavigationRef.current?.("achievement");
             }}
           >
-            Achievement
+            {t.achievement}
           </a>
           <a
             href="#contact"
@@ -2772,25 +2786,25 @@ export default function Home() {
               contactNavigationRef.current?.();
             }}
           >
-            Contact
+            {t.contact}
           </a>
         </nav>
       </div>
-      <nav className="scroll-step-controls" aria-label="Guided page navigation">
+      <nav className="scroll-step-controls" aria-label={t.guidedNavigation}>
         <button
           className="scroll-step-button scroll-step-previous"
           type="button"
-          aria-label="Previous stop"
-          title="Previous stop"
+          aria-label={t.previousStop}
+          title={t.previousStop}
         >
-          <span>Back</span>
+          <span>{t.back}</span>
         </button>
         <button
           className="scroll-step-button scroll-step-autoplay"
           type="button"
-          aria-label="Play site autoplay"
+          aria-label={t.playAutoplay}
           aria-pressed="false"
-          title="Play site autoplay"
+          title={t.playAutoplay}
         >
           <svg
             className="scroll-step-play-icon"
@@ -2812,10 +2826,10 @@ export default function Home() {
         <button
           className="scroll-step-button scroll-step-next"
           type="button"
-          aria-label="Next stop"
-          title="Next stop"
+          aria-label={t.nextStop}
+          title={t.nextStop}
         >
-          <span>Next</span>
+          <span>{t.next}</span>
         </button>
       </nav>
 
@@ -2840,7 +2854,7 @@ export default function Home() {
           <a
             className="brand"
             href="#home"
-            aria-label="Rafi Fernanda, home"
+            aria-label={`Rafi Fernanda, ${t.home.toLowerCase()}`}
             onClick={(event) => {
               event.preventDefault();
               menuNavigationRef.current?.("home");
@@ -2859,7 +2873,7 @@ export default function Home() {
           <nav
             id="header-navigation"
             className="nav-links"
-            aria-label="Main navigation"
+            aria-label={t.mainNavigation}
           >
             <a
               href="#about"
@@ -2869,7 +2883,7 @@ export default function Home() {
                 menuNavigationRef.current?.("about");
               }}
             >
-              About
+              {t.about}
             </a>
             <a
               href="#portfolio"
@@ -2879,7 +2893,7 @@ export default function Home() {
                 menuNavigationRef.current?.("portfolio");
               }}
             >
-              Portofolio
+              {t.portfolio}
             </a>
             <a
               href="#skill"
@@ -2889,7 +2903,7 @@ export default function Home() {
                 skillNavigationRef.current?.();
               }}
             >
-              Skill &amp; Tool
+              {t.skills}
             </a>
             <a
               href="#achievement"
@@ -2899,7 +2913,7 @@ export default function Home() {
                 menuNavigationRef.current?.("achievement");
               }}
             >
-              Achievement
+              {t.achievement}
             </a>
             <a
               href="#contact"
@@ -2909,7 +2923,7 @@ export default function Home() {
                 contactNavigationRef.current?.();
               }}
             >
-              Contact
+              {t.contact}
             </a>
           </nav>
           <span className="navbar-toggle-spacer" aria-hidden="true" />
@@ -2918,27 +2932,26 @@ export default function Home() {
         <div className="hero-content">
           <div className="availability">
             <span className="status-dot" />
-            AVAILABLE FOR OPPORTUNITIES
+            {t.available}
           </div>
 
           <p className="eyebrow">
-            CREATIVE ENTREPRENEUR · DIGITAL EXPLORER
+            {t.heroEyebrow}
           </p>
 
           <h1>
-            Turning ideas
+            {t.heroTitle}
             <br />
-            into <span className="gradient-text">experiences.</span>
+            <span className="gradient-text">{t.heroTitleAccent}</span>
           </h1>
 
           <p className="hero-description">
-            I create digital experiences that blend thoughtful
-            design, creative technology, and a little bit of magic.
+            {t.heroDescription}
           </p>
 
           <div className="hero-actions">
             <a className="button-primary" href="#portfolio">
-              Auto Explore Site
+              {t.exploreSite}
             </a>
           </div>
 
@@ -2993,38 +3006,28 @@ export default function Home() {
             <div
               className="polaroid-photo"
               role="img"
-              aria-label="Foto Rafi Fernanda"
+              aria-label={t.rafiPortrait}
             />
             <figcaption>Rafi Fernanda</figcaption>
           </figure>
         </div>
         <div className="introduction-copy">
-          <p className="section-kicker">01 / INTRODUCTION</p>
+          <p className="section-kicker">{t.introductionKicker}</p>
           <h2>
-            A little about me<span>.</span>
+            {t.introductionTitle}<span>.</span>
           </h2>
-          <p>
-            I am a Visual Communication Design graduate from Telkom University
-            with a GPA of 3.63 and over four years of experience in management,
-            graphic design, and manufacturing. I combine creativity, business
-            insight, and problem-solving skills to deliver effective solutions.
-            I am passionate about continuous learning, innovation, and creating
-            meaningful work.
-          </p>
+          <p>{t.introductionDescription}</p>
         </div>
       </section>
 
       <section className="content-section portfolio-section" id="portfolio">
         <div className="portfolio-stage">
           <div className="portfolio-copy">
-            <p className="section-kicker">02 / SELECTED WORK</p>
+            <p className="section-kicker">{t.selectedWorkKicker}</p>
             <h2>
-              Things I&apos;ve made<span>.</span>
+              {t.selectedWorkTitle}<span>.</span>
             </h2>
-            <p>
-              A collection of my work, showcasing my creativity, skills, and
-              experience across various projects.
-            </p>
+            <p>{t.selectedWorkDescription}</p>
           </div>
           <div className="portfolio-media-stage">
             <div className="portfolio-media-status">
@@ -3048,27 +3051,11 @@ export default function Home() {
               const isFinalMedia = index === 9;
               const type = isVideo ? "video" : "photo";
               const mediaCategory =
-                index === 0
-                  ? "Photography"
-                  : index === 1
-                    ? "Landscape Photography"
-                    : index === 2
-                      ? "Product Photography"
-                      : index === 3
-                        ? "Potrait Photograpyh"
-                        : index === 4
-                          ? "Graphic Design"
-                          : index === 5
-                            ? "Illustration"
-                            : index === 6
-                              ? "3D CAD"
-                              : index === 7
-                                ? "Jewelry Manufacturing"
-                                : index === 8
-                                  ? "AI Generative"
-                                  : isVideo
-                                  ? "VIDEO"
-                                  : "PHOTO";
+                index < 9
+                  ? t.categories[index] ?? t.photo
+                  : isVideo
+                    ? t.video
+                    : t.photo;
 
               return (
                 <article
@@ -3076,10 +3063,10 @@ export default function Home() {
                   key={number}
                   aria-label={
                     isFinalMedia
-                      ? "Navy transition page"
+                      ? t.skillsAndTools
                       : index < 9
-                        ? `${mediaCategory} project ${number}`
-                        : `${type} template ${number}`
+                        ? `${mediaCategory} ${t.project.toLowerCase()} ${number}`
+                        : `${mediaCategory} ${t.template} ${number}`
                   }
                 >
                   {isFinalMedia ? (
@@ -3090,18 +3077,15 @@ export default function Home() {
                           id="skill"
                           aria-labelledby="skill-heading"
                         >
-                          <p className="section-kicker">03 / TOOLKIT</p>
+                          <p className="section-kicker">{t.toolkitKicker}</p>
                           <h2 id="skill-heading">
-                            Skills &amp; tools<span>.</span>
+                            {t.toolkitTitle}<span>.</span>
                           </h2>
-                          <p>
-                            These are the skills and tools I use most frequently. I’m also
-                            familiar with many others that I use less often.
-                          </p>
+                          <p>{t.toolkitDescription}</p>
                         </section>
                         <section
                           className="portfolio-skills-grid"
-                          aria-label="Skills and tools"
+                          aria-label={t.skillsAndTools}
                           aria-hidden="true"
                         >
                           <ul>
@@ -3211,12 +3195,15 @@ export default function Home() {
                                   )}
                                 </span>
                                 <span className="portfolio-skill-name">
-                                  {skill.name}
+                                  {translateSkillName(skill.name, language)}
                                 </span>
                                 <span
                                   className="portfolio-skill-rating"
                                   role="img"
-                                  aria-label={`${skill.rating} out of 5 stars`}
+                                  aria-label={t.outOfFiveStars.replace(
+                                    "{rating}",
+                                    String(skill.rating)
+                                  )}
                                 >
                                   {Array.from({ length: 5 }, (_, starIndex) => (
                                     <span
@@ -3237,7 +3224,9 @@ export default function Home() {
                         </section>
                       </div>
                       <div className="portfolio-media-caption">
-                        <span>{isVideo ? "VIDEO" : "PHOTO"}</span>
+                        <span>
+                          {(isVideo ? t.video : t.photo).toUpperCase()}
+                        </span>
                       </div>
                     </>
                   ) : (
@@ -3264,25 +3253,7 @@ export default function Home() {
                                               ? "/portfolio-project-08.jpg"
                                               : "/portfolio-project-09.png"
                             }
-                            alt={
-                              index === 0
-                                ? "Perahu dan pantulan bendera merah putih di tepi pantai."
-                                : index === 1
-                                  ? "Pembangunan proyek konstruksi dengan alat berat dan struktur baja."
-                                  : index === 2
-                                    ? "Cincin pria minimalis perak dalam foto produk."
-                                    : index === 3
-                                      ? "Potret wisudawati mengenakan toga dan busana biru."
-                                      : index === 4
-                                        ? "Banner promosi minuman Segerin dengan tiga varian minuman."
-                                        : index === 5
-                                          ? "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun."
-                                          : index === 6
-                                            ? "Screenshot Matrix 9.0 menampilkan model perhiasan emas dalam 3D CAD dan render."
-                                            : index === 7
-                                              ? "Foto beberapa perhiasan emas yang sedang dikenakan."
-                                              : "Poster promosi akun Point Blank Fiper Store."
-                            }
+                            alt={t.portfolioAlts[index] ?? t.photo}
                             width={
                               index === 7
                                 ? 750
@@ -3316,7 +3287,7 @@ export default function Home() {
                         <div className="portfolio-media-placeholder" />
                       )}
                       <div className="portfolio-media-caption">
-                        <Link href={`/projects/${number}`}>See more</Link>
+                        <Link href={`/projects/${number}`}>{t.seeMore}</Link>
                         <span>{mediaCategory}</span>
                       </div>
                     </>
@@ -3383,7 +3354,7 @@ export default function Home() {
               className="achievement-frame-hit-area"
               type="button"
               key={photo.label}
-              aria-label={`Perbesar foto: ${photo.label}`}
+              aria-label={`${t.enlargePhoto}: ${t.achievementPhotoLabels[achievementPhotos.indexOf(photo)] ?? photo.label}`}
               style={{
                 left: `${photo.left}%`,
                 top: `${photo.top}%`,
@@ -3399,13 +3370,13 @@ export default function Home() {
           <video
             ref={bookTransitionVideoRef}
             className="achievement-transition-video"
-            aria-label="Kamera bergerak mendekati buku yang terbuka"
+            aria-label={t.cameraBook}
             muted
             playsInline
             preload="none"
           >
             <source src="/open-book-transition.mp4" type="video/mp4" />
-            Browser Anda tidak mendukung pemutaran video.
+            {t.videoUnsupported}
           </video>
           <video
             ref={bookTransitionReverseVideoRef}
@@ -3424,7 +3395,7 @@ export default function Home() {
             ref={bookTransitionPhotoRef}
             className="achievement-transition-photo"
             src="/bg_buku.png"
-            alt="Open book on wooden table"
+            alt={t.openBookOnTable}
             aria-hidden="true"
           />
           <Image
@@ -3432,7 +3403,7 @@ export default function Home() {
             ref={bookContactPhotoRef}
             className="achievement-transition-photo achievement-transition-photo--contact is-hidden"
             src="/book-contact-page.jpeg"
-            alt="Open book with contact details on the left page and copyright on the right"
+            alt={t.openBookContactPage}
             fill
             sizes="100vw"
             style={{ objectFit: "cover" }}
@@ -3440,31 +3411,29 @@ export default function Home() {
           <a
             className="achievement-contact-link achievement-contact-link--email"
             href="mailto:rafifernanda.career@gmail.com"
-            aria-label="Kirim email ke rafifernanda.career@gmail.com"
+            aria-label={t.emailRafi}
           />
           <a
             className="achievement-contact-link achievement-contact-link--instagram"
             href="https://www.instagram.com/rafifernanda_/"
             target="_blank"
             rel="noreferrer"
-            aria-label="Buka Instagram @rafifernanda_"
+            aria-label={t.openInstagram}
           />
           <a
             className="achievement-contact-link achievement-contact-link--phone"
             href="https://wa.me/625171607162"
             target="_blank"
             rel="noreferrer"
-            aria-label="Hubungi melalui WhatsApp di +625171607162"
+            aria-label={t.contactWhatsApp}
           />
         </div>
         <div className="achievement-copy">
-          <p className="section-kicker">04 / MILESTONES</p>
+          <p className="section-kicker">{t.milestoneKicker}</p>
           <h2>
-            Achievements<span>.</span>
+            {t.milestoneTitle}<span>.</span>
           </h2>
-          <p>
-            Tempat untuk menampilkan pencapaian dan sertifikatmu.
-          </p>
+          <p>{t.milestoneDescription}</p>
         </div>
       </section>
 
@@ -3474,7 +3443,7 @@ export default function Home() {
           ref={achievementZoomLayerRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`Foto diperbesar: ${achievementZoom.photo.label}.${achievementZoom.photo.description ? ` ${achievementZoom.photo.description}.` : ""} Klik atau tekan Escape untuk kembali.`}
+          aria-label={`${t.enlargedPhoto}: ${t.achievementPhotoLabels[achievementPhotos.indexOf(achievementZoom.photo)] ?? achievementZoom.photo.label}.${achievementZoom.photo.description ? ` ${t.achievementCaptions[achievementPhotos.indexOf(achievementZoom.photo)] ?? achievementZoom.photo.description}.` : ""} ${t.returnHint}`}
           tabIndex={-1}
           onClick={(event) => {
             if (event.target === event.currentTarget) {
@@ -3520,37 +3489,42 @@ export default function Home() {
                 }}
               />
             ))}
-            {framedAchievementPhotos.map((photo) => (
-              <div
-                className="achievement-zoom-wall-photo"
-                key={photo.label}
-                style={{
-                  left: `${photo.left}%`,
-                  top: `${photo.top}%`,
-                  width: `${photo.width}%`,
-                  height: `${photo.height}%`,
-                }}
-              >
-                <Image
-                  src={photo.src}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  style={{ objectFit: "cover" }}
-                />
-                {photo.label === achievementZoom.photo.label &&
-                  photo.description && (
-                    <p
-                      className="achievement-zoom-caption"
-                      style={{
-                        fontSize: `min(3.5cqh, ${(280 / photo.description.length).toFixed(2)}cqw)`,
-                      }}
-                    >
-                      {photo.description}
-                    </p>
-                  )}
-              </div>
-            ))}
+            {framedAchievementPhotos.map((photo) => {
+              const caption =
+                t.achievementCaptions[achievementPhotos.indexOf(photo)];
+              return (
+                <div
+                  className="achievement-zoom-wall-photo"
+                  key={photo.label}
+                  style={{
+                    left: `${photo.left}%`,
+                    top: `${photo.top}%`,
+                    width: `${photo.width}%`,
+                    height: `${photo.height}%`,
+                  }}
+                >
+                  <Image
+                    src={photo.src}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    style={{ objectFit: "cover" }}
+                  />
+                  {photo.label === achievementZoom.photo.label &&
+                    photo.description &&
+                    caption && (
+                      <p
+                        className="achievement-zoom-caption"
+                        style={{
+                          fontSize: `min(3.5cqh, ${(280 / caption.length).toFixed(2)}cqw)`,
+                        }}
+                      >
+                        {caption}
+                      </p>
+                    )}
+                </div>
+              );
+            })}
             <AchievementClock gradientId="achievement-clock-face-zoom" />
           </div>
         </div>

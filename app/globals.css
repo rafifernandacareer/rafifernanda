@@ -28,3 +28,131 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.language-dialog-backdrop {
+  position: fixed;
+  z-index: 10010;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(18, 22, 30, 0.46);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.language-dialog {
+  width: min(100%, 460px);
+  padding: clamp(28px, 6vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(255, 255, 255, 0.98), transparent 54%),
+    rgba(248, 249, 252, 0.96);
+  box-shadow:
+    0 32px 100px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  color: #20232a;
+  text-align: center;
+  animation: language-dialog-enter 360ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+
+.language-dialog h1 {
+  margin: 0;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: clamp(32px, 7vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.language-dialog-prompt {
+  margin: 12px 0 18px;
+  color: #626875;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.language-dialog-options {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.language-dialog-options button {
+  display: flex;
+  min-width: 142px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border: 1px solid rgba(32, 35, 42, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 5px 16px rgba(32, 35, 42, 0.07);
+  color: #20232a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.language-dialog-options button:hover {
+  transform: translateY(-2px);
+  border-color: rgba(32, 35, 42, 0.25);
+  background: #fff;
+  box-shadow: 0 9px 22px rgba(32, 35, 42, 0.12);
+}
+
+.language-dialog-options button:focus-visible {
+  outline: 2px solid #20232a;
+  outline-offset: 3px;
+}
+
+.language-dialog-options img {
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.language-dialog > p:last-child {
+  max-width: 340px;
+  margin: 22px auto 0;
+  color: #646b76;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@keyframes language-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 420px) {
+  .language-dialog-options {
+    flex-direction: column;
+  }
+
+  .language-dialog-options button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-dialog,
+  .language-dialog-options button {
+    animation: none;
+    transition: none;
+  }
+}
