@@ -50,7 +50,7 @@ const translations = {
     introductionKicker: "01 / INTRODUCTION",
     introductionTitle: "A little about me",
     introductionDescription:
-      "I am a Visual Communication Design graduate from Telkom University with a GPA of 3.63 and over four years of experience in management, graphic design, and manufacturing. I combine creativity, business insight, and problem-solving skills to deliver effective solutions. I am passionate about continuous learning, innovation, and creating meaningful work.",
+      "I am a Visual Communication Design graduate from Telkom University with a GPA of 3.62 and over four years of experience in management, graphic design, and manufacturing. I combine creativity, business insight, and problem-solving skills to deliver effective solutions. I am passionate about continuous learning, innovation, and creating meaningful work.",
     selectedWorkKicker: "02 / SELECTED WORK",
     selectedWorkTitle: "Things I've made",
     selectedWorkDescription:
@@ -181,7 +181,7 @@ const translations = {
     introductionKicker: "01 / PERKENALAN",
     introductionTitle: "Tentang saya",
     introductionDescription:
-      "Saya lulusan Desain Komunikasi Visual dari Telkom University dengan IPK 3,63 dan pengalaman lebih dari empat tahun di bidang manajemen, desain grafis, dan manufaktur. Saya memadukan kreativitas, wawasan bisnis, dan kemampuan memecahkan masalah untuk menghasilkan solusi yang efektif. Saya antusias untuk terus belajar, berinovasi, dan menciptakan karya yang bermakna.",
+      "Saya lulusan Desain Komunikasi Visual dari Telkom University dengan IPK 3,62 dan pengalaman lebih dari empat tahun di bidang manajemen, desain grafis, dan manufaktur. Saya memadukan kreativitas, wawasan bisnis, dan kemampuan memecahkan masalah untuk menghasilkan solusi yang efektif. Saya antusias untuk terus belajar, berinovasi, dan menciptakan karya yang bermakna.",
     selectedWorkKicker: "02 / KARYA PILIHAN",
     selectedWorkTitle: "Karya yang saya buat",
     selectedWorkDescription:
