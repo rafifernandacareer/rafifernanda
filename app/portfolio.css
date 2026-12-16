@@ -994,89 +994,112 @@ a:focus-visible {
 
 .achievement-zoom-overlay {
   position: fixed;
-  z-index: 1000;
+  z-index: 10003;
   inset: 0;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  background: transparent;
+  box-sizing: border-box;
+  padding: clamp(16px, 4vw, 48px);
+  background: rgba(2, 8, 18, 0.86);
+  opacity: 0;
   cursor: zoom-out;
+  transition: opacity 350ms ease;
+}
+
+.achievement-zoom-overlay.is-open {
+  opacity: 1;
+}
+
+.achievement-zoom-close {
+  position: absolute;
+  z-index: 1;
+  top: clamp(16px, 3vw, 32px);
+  right: clamp(16px, 3vw, 32px);
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+  background: rgba(2, 8, 18, 0.78);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 32px;
+  line-height: 1;
+  transition:
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+.achievement-zoom-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.06);
+}
+
+.achievement-zoom-close:focus-visible {
+  outline: 3px solid #fff1b2;
+  outline-offset: 3px;
+}
+
+.achievement-zoom-popout {
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, 1100px);
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+  cursor: default;
+  transform: translateY(12px) scale(0.96);
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.achievement-zoom-overlay.is-open .achievement-zoom-popout {
+  transform: translateY(0) scale(1);
+}
+
+.achievement-zoom-image {
+  position: relative;
+  width: 100%;
+  height: min(74vh, 720px);
+  min-height: 160px;
 }
 
 .achievement-zoom-caption {
-  position: absolute;
-  z-index: 4;
-  bottom: 0;
-  right: 0;
-  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 10%;
   margin: 0;
-  padding: 1px 4px;
-  background: #fff;
-  color: #071426;
-  line-height: 1;
+  padding: 16px 24px;
+  color: #fff;
+  font-size: clamp(14px, 1.6vw, 20px);
+  line-height: 1.4;
   text-align: center;
-  pointer-events: none;
-  overflow: hidden;
   overflow-wrap: anywhere;
-}
-
-.achievement-zoom-wall {
-  position: absolute;
-  overflow: hidden;
-  border-radius: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
-  background: url("/achievement-gallery-wall-black-one.png") center top / 100% auto
-    no-repeat;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 4%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 4%,
-    #000 100%
-  );
-  transform-origin: top left;
-  transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-
-.achievement-zoom-wall-photo {
-  position: absolute;
-  container-type: size;
-  top: 28.5%;
-  left: 80%;
-  width: 16.5%;
-  height: 8.5%;
-  overflow: hidden;
-}
-
-.achievement-zoom-wall-photo::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-  z-index: 3;
-  background: radial-gradient(
-    circle 80% at 50% 50%,
-    rgba(0, 0, 0, 0) 48%,
-    rgba(0, 0, 0, 0.12) 82%,
-    rgba(0, 0, 0, 0.22) 100%
-  );
-  box-shadow: inset 0 0 18px 4px rgba(0, 0, 0, 0.12);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .achievement-zoom-overlay,
-  .achievement-zoom-wall,
+  .achievement-zoom-popout,
   #achievement,
   .achievement-transition-photo--contact {
     transition: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .achievement-zoom-image {
+    height: min(70vh, 620px);
+    min-height: 130px;
+  }
+
+  .achievement-zoom-caption {
+    padding: 12px 16px;
   }
 }
 

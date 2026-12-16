@@ -27,12 +27,11 @@ type AchievementPhoto = {
   src?: string;
 };
 
+type AchievementPhotoWithImage = AchievementPhoto & { src: string };
+
 type AchievementZoom = {
-  photo: AchievementPhoto;
+  photo: AchievementPhotoWithImage;
   phase: "opening" | "open" | "closing";
-  origin: { left: number; top: number; width: number; height: number };
-  transform: string;
-  sectionTransform: string | null;
 };
 
 type MenuNavigationTarget = "home" | "about" | "portfolio" | "achievement";
@@ -99,8 +98,7 @@ const achievementPhotos: AchievementPhoto[] = [
 ];
 
 const framedAchievementPhotos = achievementPhotos.filter(
-  (photo): photo is AchievementPhoto & { src: string } =>
-    photo.src !== undefined
+  (photo): photo is AchievementPhotoWithImage => photo.src !== undefined
 );
 const emptyAchievementPhotos = achievementPhotos.filter(
   (photo) => photo.src === undefined
@@ -321,7 +319,7 @@ export default function Home() {
   const menuNavigationRef =
     useRef<((target: MenuNavigationTarget) => void) | null>(null);
   const achievementWallRef = useRef<HTMLDivElement>(null);
-  const achievementZoomLayerRef = useRef<HTMLDivElement>(null);
+  const achievementZoomCloseButtonRef = useRef<HTMLButtonElement>(null);
   const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
   const bookTransitionVideoRef = useRef<HTMLVideoElement>(null);
   const bookTransitionReverseVideoRef = useRef<HTMLVideoElement>(null);
@@ -351,7 +349,7 @@ export default function Home() {
       setAchievementZoom((current) =>
         current?.phase === "opening" ? { ...current, phase: "open" } : current
       );
-      achievementZoomLayerRef.current?.focus();
+      achievementZoomCloseButtonRef.current?.focus();
     });
 
     return () => window.cancelAnimationFrame(frameId);
@@ -390,7 +388,7 @@ export default function Home() {
 
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
-      : 1000;
+      : 400;
     const timeoutId = window.setTimeout(() => {
       setAchievementZoom(null);
       achievementFrameTriggerRef.current?.focus();
@@ -400,58 +398,12 @@ export default function Home() {
   }, [achievementZoom?.phase]);
 
   const zoomToAchievementPhoto = (
-    photo: AchievementPhoto,
-    trigger: HTMLButtonElement
-  ) => {
-    const wall = achievementWallRef.current;
-    if (!wall) return;
-
-    const rect = wall.getBoundingClientRect();
-    const scale = Math.max(
-      2.2,
-      window.innerWidth / rect.width,
-      window.innerHeight / rect.height
-    );
-    const photoCenterX = rect.width * ((photo.left + photo.width / 2) / 100);
-    const photoCenterY = rect.height * ((photo.top + photo.height / 2) / 100);
-    const desiredTranslateX =
-      window.innerWidth / 2 - rect.left - scale * photoCenterX;
-    const desiredTranslateY =
-      window.innerHeight / 2 - rect.top - scale * photoCenterY;
-    const minTranslateX = window.innerWidth - rect.left - scale * rect.width;
-    const minTranslateY = window.innerHeight - rect.top - scale * rect.height;
-    const translateX = Math.min(
-      -rect.left,
-      Math.max(minTranslateX, desiredTranslateX)
-    );
-    const translateY = Math.min(
-      -rect.top,
-      Math.max(minTranslateY, desiredTranslateY)
-    );
-    const section = wall.parentElement;
-    const sectionRect = section?.getBoundingClientRect();
-    const sectionTransform =
-      sectionRect && window.matchMedia("(max-width: 650px)").matches
-        ? `translate3d(${
-            translateX + (1 - scale) * (rect.left - sectionRect.left)
-          }px, ${
-            translateY + (1 - scale) * (rect.top - sectionRect.top)
-          }px, 0) scale(${scale})`
-        : null;
-
+    photo: AchievementPhotoWithImage,
+    trigger: HTMLButtonElement,
+    phase: AchievementZoom["phase"] = "opening"
+  ): void => {
     achievementFrameTriggerRef.current = trigger;
-    setAchievementZoom({
-      photo,
-      phase: "opening",
-      origin: {
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-      },
-      transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
-      sectionTransform,
-    });
+    setAchievementZoom({ photo, phase });
   };
 
   useEffect(() => {
@@ -1583,35 +1535,21 @@ export default function Home() {
       }
 
       if (achievementWall) {
-        const wallTop = getElementTop(achievementWall);
-        const wallRect = achievementWall.getBoundingClientRect();
-        const frameBounds = Array.from(
-          achievementWall.querySelectorAll<HTMLElement>(
-            ".achievement-clock, .achievement-frame-photo, .achievement-frame-hit-area"
-          ),
-          (element) => {
-            const rect = element.getBoundingClientRect();
-            return {
-              top: rect.top - wallRect.top,
-              bottom: rect.bottom - wallRect.top,
-            };
-          }
-        );
-        const frameTop = Math.min(...frameBounds.map((bounds) => bounds.top));
-        const frameBottom = Math.max(
-          ...frameBounds.map((bounds) => bounds.bottom)
-        );
+        const photoCheckpointStop = getAchievementPhotoCheckpointStop();
         const wallBottomStop =
-          wallTop + achievementWall.offsetHeight - viewportHeight;
-        const frameStop = Math.min(
-          wallTop + (frameTop + frameBottom - viewportHeight) / 2,
-          wallBottomStop
-        );
-        stops.push({
-          top: frameStop,
-          pauseMs: 6500,
-        });
-        if (wallBottomStop - frameStop > 1) {
+          getElementTop(achievementWall) +
+          achievementWall.offsetHeight -
+          viewportHeight;
+        if (photoCheckpointStop !== null) {
+          stops.push({
+            top: photoCheckpointStop,
+            pauseMs: 6500,
+          });
+        }
+        if (
+          photoCheckpointStop !== null &&
+          wallBottomStop - photoCheckpointStop > 1
+        ) {
           stops.push({ top: wallBottomStop, pauseMs: 6500 });
         }
       }
@@ -1625,6 +1563,38 @@ export default function Home() {
       });
 
       return stops.sort((first, second) => first.top - second.top);
+    }
+
+    function getAchievementPhotoCheckpointStop() {
+      if (!achievementWall) return null;
+
+      const wallTop =
+        window.scrollY + achievementWall.getBoundingClientRect().top;
+      const wallRect = achievementWall.getBoundingClientRect();
+      const frameBounds = Array.from(
+        achievementWall.querySelectorAll<HTMLElement>(
+          ".achievement-clock, .achievement-frame-photo, .achievement-frame-hit-area"
+        ),
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            top: rect.top - wallRect.top,
+            bottom: rect.bottom - wallRect.top,
+          };
+        }
+      );
+      if (frameBounds.length === 0) return null;
+
+      const frameTop = Math.min(...frameBounds.map((bounds) => bounds.top));
+      const frameBottom = Math.max(
+        ...frameBounds.map((bounds) => bounds.bottom)
+      );
+      const wallBottomStop =
+        wallTop + achievementWall.offsetHeight - window.innerHeight;
+      return Math.min(
+        wallTop + (frameTop + frameBottom - window.innerHeight) / 2,
+        wallBottomStop
+      );
     }
 
     function getNavigationStops() {
@@ -3308,12 +3278,6 @@ export default function Home() {
       <section
         className="content-section"
         id="achievement"
-        style={{
-          transform:
-            achievementZoom?.phase === "open"
-              ? achievementZoom.sectionTransform ?? undefined
-              : undefined,
-        }}
       >
         <div className="achievement-wall" ref={achievementWallRef}>
           {emptyAchievementPhotos.map((photo) => (
@@ -3349,7 +3313,7 @@ export default function Home() {
               />
             </div>
           ))}
-          {achievementPhotos.map((photo) => (
+          {framedAchievementPhotos.map((photo) => (
             <button
               className="achievement-frame-hit-area"
               type="button"
@@ -3439,8 +3403,7 @@ export default function Home() {
 
       {achievementZoom && (
         <div
-          className="achievement-zoom-overlay"
-          ref={achievementZoomLayerRef}
+          className={`achievement-zoom-overlay${achievementZoom.phase === "open" ? " is-open" : ""}${achievementZoom.phase === "closing" ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label={`${t.enlargedPhoto}: ${t.achievementPhotoLabels[achievementPhotos.indexOf(achievementZoom.photo)] ?? achievementZoom.photo.label}.${achievementZoom.photo.description ? ` ${t.achievementCaptions[achievementPhotos.indexOf(achievementZoom.photo)] ?? achievementZoom.photo.description}.` : ""} ${t.returnHint}`}
@@ -3454,8 +3417,8 @@ export default function Home() {
           }}
           onTransitionEnd={(event) => {
             if (
-              event.target === event.currentTarget.firstElementChild &&
-              event.propertyName === "transform" &&
+              event.target === event.currentTarget &&
+              event.propertyName === "opacity" &&
               achievementZoom.phase === "closing"
             ) {
               setAchievementZoom(null);
@@ -3463,69 +3426,41 @@ export default function Home() {
             }
           }}
         >
-          <div
-            className="achievement-zoom-wall"
-            style={{
-              left: `${achievementZoom.origin.left}px`,
-              top: `${achievementZoom.origin.top}px`,
-              width: `${achievementZoom.origin.width}px`,
-              height: `${achievementZoom.origin.height}px`,
-              transform:
-                achievementZoom.phase === "open"
-                  ? achievementZoom.transform
-                  : "none",
+          <button
+            className="achievement-zoom-close"
+            type="button"
+            aria-label={t.closePhoto}
+            title={t.closePhoto}
+            ref={achievementZoomCloseButtonRef}
+            onClick={() => {
+              setAchievementZoom((current) =>
+                current ? { ...current, phase: "closing" } : current
+              );
             }}
           >
-            {emptyAchievementPhotos.map((photo) => (
-              <div
-                aria-hidden="true"
-                className="achievement-frame-blank"
-                key={photo.label}
-                style={{
-                  left: `${photo.left}%`,
-                  top: `${photo.top}%`,
-                  width: `${photo.width}%`,
-                  height: `${photo.height}%`,
-                }}
+            <span aria-hidden="true">×</span>
+          </button>
+          <div className="achievement-zoom-popout">
+            <div className="achievement-zoom-image">
+              <Image
+                src={achievementZoom.photo.src}
+                alt={
+                  t.achievementPhotoLabels[
+                    achievementPhotos.indexOf(achievementZoom.photo)
+                  ] ?? achievementZoom.photo.label
+                }
+                fill
+                sizes="(max-width: 700px) 92vw, 1000px"
+                style={{ objectFit: "contain" }}
               />
-            ))}
-            {framedAchievementPhotos.map((photo) => {
-              const caption =
-                t.achievementCaptions[achievementPhotos.indexOf(photo)];
-              return (
-                <div
-                  className="achievement-zoom-wall-photo"
-                  key={photo.label}
-                  style={{
-                    left: `${photo.left}%`,
-                    top: `${photo.top}%`,
-                    width: `${photo.width}%`,
-                    height: `${photo.height}%`,
-                  }}
-                >
-                  <Image
-                    src={photo.src}
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    style={{ objectFit: "cover" }}
-                  />
-                  {photo.label === achievementZoom.photo.label &&
-                    photo.description &&
-                    caption && (
-                      <p
-                        className="achievement-zoom-caption"
-                        style={{
-                          fontSize: `min(3.5cqh, ${(280 / caption.length).toFixed(2)}cqw)`,
-                        }}
-                      >
-                        {caption}
-                      </p>
-                    )}
-                </div>
-              );
-            })}
-            <AchievementClock gradientId="achievement-clock-face-zoom" />
+            </div>
+            {achievementZoom.photo.description && (
+              <p className="achievement-zoom-caption">
+                {t.achievementCaptions[
+                  achievementPhotos.indexOf(achievementZoom.photo)
+                ] ?? achievementZoom.photo.description}
+              </p>
+            )}
           </div>
         </div>
       )}
