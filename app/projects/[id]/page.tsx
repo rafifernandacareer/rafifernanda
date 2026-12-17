@@ -19,9 +19,20 @@ export async function generateMetadata({
   const { id } = await params;
   if (!projectIds.includes(id)) notFound();
 
+  const isPhotographyProject = ["01", "02", "03", "04"].includes(id);
+  const isVideographyProject = id === "10";
+
   return {
-    title: `Project ${id} | Rafi Fernanda`,
-    description: `Project ${id} details and media.`,
+    title: isPhotographyProject
+      ? "Photography | Rafi Fernanda"
+      : isVideographyProject
+        ? "Videography | Rafi Fernanda"
+        : `Project ${id} | Rafi Fernanda`,
+    description: isPhotographyProject
+      ? "Photography portfolio by Rafi Fernanda."
+      : isVideographyProject
+        ? "Videography portfolio by Rafi Fernanda."
+        : `Project ${id} details and media.`,
   };
 }
 

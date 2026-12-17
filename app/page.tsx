@@ -104,6 +104,15 @@ const emptyAchievementPhotos = achievementPhotos.filter(
   (photo) => photo.src === undefined
 );
 
+const portfolioProjects = [
+  { id: "01", type: "image", src: "/portfolio-project-01.jpg", width: 768, height: 1024 },
+  { id: "10", type: "video", src: "/project-09-transition.mp4", width: 720, height: 1280 },
+  { id: "05", type: "image", src: "/portfolio-project-05.png", width: 1224, height: 816 },
+  { id: "06", type: "image", src: "/portfolio-project-06.jpg", width: 1080, height: 1351 },
+  { id: "07", type: "image", src: "/portfolio-project-07.png", width: 1440, height: 900 },
+  { id: "09", type: "image", src: "/portfolio-project-09.png", width: 768, height: 1024 },
+] as const;
+
 const toolkitSkills = [
   {
     name: "Photoshop",
@@ -313,7 +322,7 @@ function AchievementClock({
 }
 
 export default function Home() {
-  const { language, t } = useLanguage();
+  const { language, openLanguageSelector, t } = useLanguage();
   const fieldRef = useRef<HTMLDivElement>(null);
   const skillNavigationRef = useRef<(() => void) | null>(null);
   const menuNavigationRef =
@@ -878,8 +887,6 @@ export default function Home() {
               ? getItemProgress(0.32, toolkitPageSize - 1 - itemIndex)
               : 0;
           const itemProgress = enterProgress * (1 - exitProgress);
-          const offsetProgress =
-            exitProgress > 0 ? exitProgress : 1 - enterProgress;
           item.style.setProperty(
             "--toolkit-item-progress",
             String(itemProgress)
@@ -888,6 +895,8 @@ export default function Home() {
             "aria-hidden",
             itemProgress > 0.05 ? "false" : "true"
           );
+          const offsetProgress =
+            exitProgress > 0 ? exitProgress : 1 - enterProgress;
           const enterDirection = item.classList.contains("is-left") ? -1 : 1;
           const itemOffset =
             enterDirection *
@@ -2758,6 +2767,17 @@ export default function Home() {
           >
             {t.contact}
           </a>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="language-dialog"
+            onClick={() => {
+              setIsSiteMenuOpen(false);
+              openLanguageSelector(siteMenuToggleRef.current ?? undefined);
+            }}
+          >
+            {t.languageMenu}
+          </button>
         </nav>
       </div>
       <nav className="scroll-step-controls" aria-label={t.guidedNavigation}>
@@ -3007,21 +3027,17 @@ export default function Home() {
                 aria-atomic="true"
               >
                 <span className="portfolio-media-count">01</span>
-                <span> / 10</span>
+                <span> / {portfolioProjects.length + 1}</span>
               </div>
             </div>
-            {Array.from({ length: 10 }, (_, index) => {
-              const number = String(index + 1).padStart(2, "0");
-              const isVideo =
-                index % 2 === 1 &&
-                index !== 1 &&
-                index !== 3 &&
-                index !== 5 &&
-                index !== 7;
-              const isFinalMedia = index === 9;
+            {Array.from({ length: portfolioProjects.length + 1 }, (_, index) => {
+              const project = portfolioProjects[index];
+              const number = project?.id ?? "skills";
+              const isFinalMedia = project === undefined;
+              const isVideo = isFinalMedia;
               const type = isVideo ? "video" : "photo";
               const mediaCategory =
-                index < 9
+                project
                   ? t.categories[index] ?? t.photo
                   : isVideo
                     ? t.video
@@ -3034,7 +3050,7 @@ export default function Home() {
                   aria-label={
                     isFinalMedia
                       ? t.skillsAndTools
-                      : index < 9
+                      : project
                         ? `${mediaCategory} ${t.project.toLowerCase()} ${number}`
                         : `${mediaCategory} ${t.template} ${number}`
                   }
@@ -3201,63 +3217,39 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      {index < 9 ? (
+                      {project ? (
                         <div className="portfolio-media-photo">
-                          <Image
-                            src={
-                              index === 0
-                                ? "/portfolio-project-01.jpg"
-                                : index === 1
-                                  ? "/portfolio-project-02.jpg"
-                                  : index === 2
-                                    ? "/portfolio-project-03.jpg"
-                                    : index === 3
-                                      ? "/portfolio-project-04.jpg"
-                                      : index === 4
-                                        ? "/portfolio-project-05.png"
-                                        : index === 5
-                                          ? "/portfolio-project-06.jpg"
-                                          : index === 6
-                                            ? "/portfolio-project-07.png"
-                                            : index === 7
-                                              ? "/portfolio-project-08.jpg"
-                                              : "/portfolio-project-09.png"
-                            }
-                            alt={t.portfolioAlts[index] ?? t.photo}
-                            width={
-                              index === 7
-                                ? 750
-                                : index === 6
-                                ? 1440
-                                : index === 5
-                                  ? 1080
-                                  : index === 4
-                                    ? 1224
-                                    : 768
-                            }
-                            height={
-                              index === 7
-                                ? 1334
-                                : index === 8
-                                  ? 1024
-                                : index === 6
-                                ? 900
-                                : index === 5
-                                ? 1351
-                                : index === 0 || index === 3
-                                ? 1024
-                                : index === 4
-                                  ? 816
-                                  : 768
-                            }
-                            sizes="(max-width: 650px) 90vw, 600px"
-                          />
+                          {project.type === "video" ? (
+                            <video
+                              src={project.src}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              preload="metadata"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Image
+                              src={project.src}
+                              alt={t.portfolioAlts[index] ?? t.photo}
+                              width={project.width}
+                              height={project.height}
+                              sizes="(max-width: 650px) 90vw, 600px"
+                            />
+                          )}
                         </div>
                       ) : (
                         <div className="portfolio-media-placeholder" />
                       )}
                       <div className="portfolio-media-caption">
-                        <Link href={`/projects/${number}`}>{t.seeMore}</Link>
+                        <Link
+                          href={`/projects/${number}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t.seeMore}
+                        </Link>
                         <span>{mediaCategory}</span>
                       </div>
                     </>
@@ -3455,7 +3447,9 @@ export default function Home() {
               />
             </div>
             {achievementZoom.photo.description && (
-              <p className="achievement-zoom-caption">
+              <p
+                className="achievement-zoom-caption"
+              >
                 {t.achievementCaptions[
                   achievementPhotos.indexOf(achievementZoom.photo)
                 ] ?? achievementZoom.photo.description}

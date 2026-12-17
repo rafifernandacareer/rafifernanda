@@ -19,7 +19,7 @@ const translations = {
     chooseLanguage: "Choose your language",
     languageEnglish: "English",
     languageIndonesian: "Indonesian",
-    closeLanguagePrompt: "Close language prompt",
+    confirmLanguagePrompt: "Okay",
     dialogDescription:
       "This website is fully automatic or semi-automatic. You can click on media to get more detail.",
     desktopExperienceNote: "Use a desktop for the best experience.",
@@ -31,6 +31,7 @@ const translations = {
     contact: "Contact",
     openMenu: "Open menu",
     closeMenu: "Close menu",
+    languageMenu: "Language",
     quickNavigation: "Quick navigation",
     mainNavigation: "Main navigation",
     guidedNavigation: "Guided page navigation",
@@ -73,6 +74,9 @@ const translations = {
     enlargePhoto: "Enlarge photo",
     closePhoto: "Close photo",
     enlargedPhoto: "Enlarged photo",
+    descriptionLabel: "Description",
+    showDescription: "Show description",
+    hideDescription: "Hide description",
     returnHint: "Click or press Escape to return.",
     emailRafi: "Email Rafi Fernanda",
     openInstagram: "Open Instagram @rafifernanda_",
@@ -88,6 +92,12 @@ const translations = {
     projectStory:
       "This page is ready for the story, visuals, and details of this project.",
     projectMediaComingSoon: "Project description and media will be added here.",
+    photographyFilters: "Filter photography by category",
+    allPhotos: "All",
+    landscape: "Landscape",
+    portrait: "Portrait",
+    product: "Product",
+    architectural: "Architectural",
     mediaTemplate: "Template media for Project",
     mediaGallery: "Media for Project",
     portraitAlbum: "Portrait photo album",
@@ -107,24 +117,18 @@ const translations = {
     modelLoadStatus: "The STL model could not be loaded ({status}).",
     categories: [
       "Photography",
-      "Landscape Photography",
-      "Product Photography",
-      "Portrait Photography",
+      "Videography",
       "Graphic Design",
       "Illustration",
       "3D CAD",
-      "Jewelry Manufacturing",
       "AI Generative",
     ],
     portfolioAlts: [
       "A boat and the reflection of the Indonesian flag by the shore.",
-      "A construction site with heavy machinery and steel structures.",
-      "A minimalist silver men's ring in a product photo.",
-      "A graduate portrait in a gown and blue outfit.",
+      "A videography project preview.",
       "A promotional banner for Segerin drinks in three flavors.",
       "A fantasy illustration of a woman in white and gold beside a waterfall.",
       "A Matrix 9.0 screenshot showing a 3D CAD jewelry model and render.",
-      "Several gold pieces of jewelry being worn.",
       "A promotional poster for the Point Blank Fiper Store account.",
     ],
     achievementPhotoLabels: [
@@ -150,7 +154,7 @@ const translations = {
     chooseLanguage: "Pilih bahasa",
     languageEnglish: "Inggris",
     languageIndonesian: "Indonesia",
-    closeLanguagePrompt: "Tutup pilihan bahasa",
+    confirmLanguagePrompt: "Oke",
     dialogDescription:
       "Website ini sepenuhnya otomatis atau semi-otomatis. Anda dapat mengeklik media untuk melihat detail lebih lanjut.",
     desktopExperienceNote: "Gunakan desktop untuk pengalaman terbaik.",
@@ -162,6 +166,7 @@ const translations = {
     contact: "Kontak",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
+    languageMenu: "Bahasa",
     quickNavigation: "Navigasi cepat",
     mainNavigation: "Navigasi utama",
     guidedNavigation: "Navigasi halaman terpandu",
@@ -204,6 +209,9 @@ const translations = {
     enlargePhoto: "Perbesar foto",
     closePhoto: "Tutup foto",
     enlargedPhoto: "Foto diperbesar",
+    descriptionLabel: "Deskripsi",
+    showDescription: "Tampilkan deskripsi",
+    hideDescription: "Sembunyikan deskripsi",
     returnHint: "Klik atau tekan Escape untuk kembali.",
     emailRafi: "Kirim email ke Rafi Fernanda",
     openInstagram: "Buka Instagram @rafifernanda_",
@@ -219,6 +227,12 @@ const translations = {
     projectStory:
       "Halaman ini siap menampilkan cerita, visual, dan detail proyek ini.",
     projectMediaComingSoon: "Deskripsi dan media proyek akan ditambahkan di sini.",
+    photographyFilters: "Filter fotografi berdasarkan kategori",
+    allPhotos: "Semua",
+    landscape: "Lanskap",
+    portrait: "Potret",
+    product: "Produk",
+    architectural: "Arsitektur",
     mediaTemplate: "Templat media Proyek",
     mediaGallery: "Media Proyek",
     portraitAlbum: "Album foto potret",
@@ -238,24 +252,18 @@ const translations = {
     modelLoadStatus: "Model STL tidak dapat dimuat ({status}).",
     categories: [
       "Fotografi",
-      "Fotografi Lanskap",
-      "Fotografi Produk",
-      "Fotografi Potret",
+      "Videografi",
       "Desain Grafis",
       "Ilustrasi",
       "CAD 3D",
-      "Manufaktur Perhiasan",
       "AI Generatif",
     ],
     portfolioAlts: [
       "Perahu dan pantulan bendera merah putih di tepi pantai.",
-      "Pembangunan proyek konstruksi dengan alat berat dan struktur baja.",
-      "Cincin pria minimalis perak dalam foto produk.",
-      "Potret wisudawati mengenakan toga dan busana biru.",
+      "Pratinjau proyek videografi.",
       "Banner promosi minuman Segerin dengan tiga varian minuman.",
       "Ilustrasi fantasi seorang perempuan berpakaian putih dan emas di tepi air terjun.",
       "Screenshot Matrix 9.0 menampilkan model perhiasan emas dalam 3D CAD dan render.",
-      "Foto beberapa perhiasan emas yang sedang dikenakan.",
       "Poster promosi akun Point Blank Fiper Store.",
     ],
     achievementPhotoLabels: [
@@ -285,6 +293,7 @@ type Translations =
 type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
+  openLanguageSelector: (trigger?: HTMLElement) => void;
   t: Translations;
 };
 
@@ -367,6 +376,8 @@ const mediaDescriptionTranslations: Record<string, string> = {
     "Tunnel and road structure construction in a hilly area.",
   "Langit malam ungu berbintang di atas permukiman dan menara masjid.":
     "A starry purple night sky above a neighborhood and mosque minaret.",
+  "Cincin pria minimalis perak dalam foto produk.":
+    "A minimalist silver men's ring in a product photo.",
   "Logo Fiper Store hitam pada latar putih.":
     "The black Fiper Store logo on a white background.",
   "Poster promo Call of Duty Mobile dengan senjata legendaris.":
@@ -425,6 +436,7 @@ const mediaDescriptionTranslations: Record<string, string> = {
   "Desain halaman kontak pada buku terbuka.":
     "A contact page design in an open book.",
   "Video transisi Project 09": "Project 09 transition video",
+  "Video transisi": "Transition video",
   "Character sheet Rin dengan berbagai pose dan ekspresi.":
     "Rin character sheet with different poses and expressions.",
   "Character sheet Baby Rin dengan berbagai pose dan ekspresi.":
@@ -469,58 +481,80 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem("site-language", selectedLanguage);
     window.dispatchEvent(new Event("site-language-change"));
   }, []);
-  const [isPromptOpen, setIsPromptOpen] = useState(true);
+  const [isPromptOpen, setIsPromptOpen] = useState(false);
+  const [hasCheckedLanguagePreference, setHasCheckedLanguagePreference] =
+    useState(false);
   const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
+  const [hasConfirmedLanguage, setHasConfirmedLanguage] = useState(false);
   const englishButtonRef = useRef<HTMLButtonElement>(null);
   const indonesianButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const t = translations[language];
+  const openLanguageSelector = useCallback((trigger?: HTMLElement) => {
+    returnFocusRef.current = trigger ?? null;
+    setHasSelectedLanguage(true);
+    setHasConfirmedLanguage(false);
+    setIsPromptOpen(true);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
   useEffect(() => {
-    if (!isPromptOpen) return;
+    const savedLanguage = window.localStorage.getItem("site-language");
+    setIsPromptOpen(savedLanguage !== "en" && savedLanguage !== "id");
+    setHasCheckedLanguagePreference(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isPromptOpen) {
+      returnFocusRef.current?.focus();
+      returnFocusRef.current = null;
+      return;
+    }
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    englishButtonRef.current?.focus();
+    (hasConfirmedLanguage
+      ? closeButtonRef.current
+      : englishButtonRef.current
+    )?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [isPromptOpen]);
-
-  useEffect(() => {
-    if (hasSelectedLanguage) closeButtonRef.current?.focus();
-  }, [hasSelectedLanguage]);
+  }, [hasConfirmedLanguage, isPromptOpen]);
 
   const chooseLanguage = (selectedLanguage: Language) => {
     setLanguage(selectedLanguage);
     setHasSelectedLanguage(true);
+    setHasConfirmedLanguage(true);
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      <div inert={isPromptOpen}>{children}</div>
-      {isPromptOpen && (
+    <LanguageContext.Provider
+      value={{ language, setLanguage, openLanguageSelector, t }}
+    >
+      <div inert={!hasCheckedLanguagePreference || isPromptOpen}>{children}</div>
+      {hasCheckedLanguagePreference && isPromptOpen && (
         <div className="language-dialog-backdrop">
           <section
+            id="language-dialog"
             className="language-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="language-dialog-title"
             aria-describedby="language-dialog-description"
             onKeyDown={(event) => {
+              if (event.key === "Escape" && hasSelectedLanguage) {
+                event.preventDefault();
+                setIsPromptOpen(false);
+                return;
+              }
               if (event.key !== "Tab") return;
-              if (hasSelectedLanguage) {
+              if (hasConfirmedLanguage) {
                 if (
-                  event.shiftKey &&
-                  document.activeElement === closeButtonRef.current
-                ) {
-                  event.preventDefault();
-                  indonesianButtonRef.current?.focus();
-                } else if (
                   event.shiftKey &&
                   document.activeElement === englishButtonRef.current
                 ) {
@@ -528,10 +562,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
                   closeButtonRef.current?.focus();
                 } else if (
                   !event.shiftKey &&
-                  document.activeElement === indonesianButtonRef.current
+                  document.activeElement === closeButtonRef.current
                 ) {
                   event.preventDefault();
-                  closeButtonRef.current?.focus();
+                  englishButtonRef.current?.focus();
                 }
                 return;
               }
@@ -547,18 +581,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
               }
             }}
           >
-            {hasSelectedLanguage && (
-              <button
-                ref={closeButtonRef}
-                className="language-dialog-close"
-                type="button"
-                aria-label={t.closeLanguagePrompt}
-                title={t.closeLanguagePrompt}
-                onClick={() => setIsPromptOpen(false)}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            )}
             <h1 id="language-dialog-title">Hello..!!!</h1>
             <p className="language-dialog-prompt">{t.chooseLanguage}</p>
             <div
@@ -568,6 +590,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
             >
               <button
                 ref={englishButtonRef}
+                className={
+                  hasConfirmedLanguage && language === "en"
+                    ? "is-selected"
+                    : undefined
+                }
                 type="button"
                 onClick={() => chooseLanguage("en")}
               >
@@ -582,6 +609,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
               </button>
               <button
                 ref={indonesianButtonRef}
+                className={
+                  hasConfirmedLanguage && language === "id"
+                    ? "is-selected"
+                    : undefined
+                }
                 type="button"
                 onClick={() => chooseLanguage("id")}
               >
@@ -600,6 +632,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
               <br />
               {t.desktopExperienceNote}
             </p>
+            {hasConfirmedLanguage && (
+              <button
+                ref={closeButtonRef}
+                className="language-dialog-confirm"
+                type="button"
+                onClick={() => setIsPromptOpen(false)}
+              >
+                {t.confirmLanguagePrompt}
+              </button>
+            )}
           </section>
         </div>
       )}

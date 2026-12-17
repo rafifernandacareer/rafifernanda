@@ -9,12 +9,14 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  PMREMGenerator,
   Scene,
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { useLanguage } from "../../language";
 
@@ -72,6 +74,15 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
 
     const scene = new Scene();
     scene.background = new Color(0x17181c);
+    const roomEnvironment = new RoomEnvironment();
+    const pmremGenerator = new PMREMGenerator(renderer);
+    const environmentRenderTarget = pmremGenerator.fromScene(
+      roomEnvironment,
+      0.04
+    );
+    roomEnvironment.dispose();
+    pmremGenerator.dispose();
+    scene.environment = environmentRenderTarget.texture;
     scene.add(new HemisphereLight(0xfff0d7, 0x34394b, 2.2));
 
     const keyLight = new DirectionalLight(0xffffff, 3.2);
@@ -139,9 +150,10 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
         geometry.computeVertexNormals();
 
         material = new MeshStandardMaterial({
-          color: 0xd7bd83,
-          metalness: 0.68,
-          roughness: 0.28,
+          color: 0xd4af37,
+          metalness: 1,
+          roughness: 0.2,
+          envMapIntensity: 1.6,
         });
         scene.add(new Mesh(geometry, material));
         controls?.target.set(0, 0, 0);
@@ -234,6 +246,7 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
       controls?.dispose();
       geometry?.dispose();
       material?.dispose();
+      environmentRenderTarget.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
