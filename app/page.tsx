@@ -107,10 +107,10 @@ const emptyAchievementPhotos = achievementPhotos.filter(
 const portfolioProjects = [
   { id: "01", type: "image", src: "/portfolio-project-01.jpg", width: 768, height: 1024 },
   { id: "10", type: "video", src: "/project-09-transition.mp4", width: 720, height: 1280 },
-  { id: "05", type: "image", src: "/portfolio-project-05.png", width: 1224, height: 816 },
+  { id: "05", type: "image", src: "/portfolio-project-05.webp", width: 1224, height: 816 },
   { id: "06", type: "image", src: "/portfolio-project-06.jpg", width: 1080, height: 1351 },
-  { id: "07", type: "image", src: "/portfolio-project-07.png", width: 1440, height: 900 },
-  { id: "09", type: "image", src: "/portfolio-project-09.png", width: 768, height: 1024 },
+  { id: "07", type: "image", src: "/portfolio-project-07.webp", width: 1440, height: 900 },
+  { id: "09", type: "image", src: "/portfolio-project-09.webp", width: 768, height: 1024 },
 ] as const;
 
 const toolkitSkills = [
@@ -428,6 +428,37 @@ export default function Home() {
       hero.parentElement?.querySelector<HTMLElement>("#portfolio");
     const portfolioStage =
       portfolioSection?.querySelector<HTMLElement>(".portfolio-stage");
+    const preview = portfolioSection?.querySelector<HTMLVideoElement>(
+      ".portfolio-media-photo video[data-src]"
+    );
+    let previewObserver: IntersectionObserver | undefined;
+    let previewNearby = !("IntersectionObserver" in window);
+    let previewCovered = false;
+
+    function syncPreview() {
+      if (!preview) return;
+      if (!previewNearby || previewCovered) {
+        preview.pause();
+        return;
+      }
+      if (!preview.src && preview.dataset.src) preview.src = preview.dataset.src;
+      void preview.play().catch(() => {
+        // Playback may be interrupted by scrolling away or browser policy.
+      });
+    }
+
+    if (preview && portfolioSection && "IntersectionObserver" in window) {
+      previewObserver = new IntersectionObserver(
+        ([entry]) => {
+          previewNearby = entry.isIntersecting;
+          syncPreview();
+        },
+        { rootMargin: "100% 0px" }
+      );
+      previewObserver.observe(portfolioSection);
+    } else {
+      syncPreview();
+    }
     const portfolioMediaCards =
       portfolioSection?.querySelectorAll<HTMLElement>(".portfolio-media-card");
     const portfolioMediaCount =
@@ -446,6 +477,26 @@ export default function Home() {
       portfolioSection?.querySelector<HTMLElement>(".portfolio-skills-grid");
     const portfolioSkillItems =
       portfolioSection?.querySelectorAll<HTMLElement>(".portfolio-skill-item");
+    let gridObserver: IntersectionObserver | undefined;
+    if (portfolioSkillsGrid && "IntersectionObserver" in window) {
+      gridObserver = new IntersectionObserver(([entry]) => {
+        portfolioSkillsGrid.classList.toggle("is-offscreen", !entry.isIntersecting);
+      });
+      gridObserver.observe(portfolioSkillsGrid);
+    }
+    const toolkitPageSize = Math.ceil((portfolioSkillItems?.length ?? 0) / 2);
+    const itemDuration = 0.06;
+    const itemStagger = toolkitPageSize > 1
+      ? (0.24 - itemDuration) / (toolkitPageSize - 1)
+      : 0;
+    const toolkitItems = Array.from(portfolioSkillItems ?? [], (item, index) => ({
+      item,
+      secondPage: index >= toolkitPageSize,
+      delay: (index % toolkitPageSize) * itemStagger,
+      exitDelay: (toolkitPageSize - 1 - index) * itemStagger,
+      direction: item.classList.contains("is-left") ? -1 : 1,
+      progress: Number.NaN,
+    }));
     const exploreWorkLink =
       hero.querySelector<HTMLAnchorElement>(".hero-actions .button-primary");
     const previousScrollButton =
@@ -471,6 +522,9 @@ export default function Home() {
     let heroObserver: IntersectionObserver | null = null;
     let orbAnimationObserver: IntersectionObserver | null = null;
     let sunProgressFrame = 0;
+    let sceneHidden = false;
+    let introFinished = false;
+    let lastPortfolioDistance = Number.NaN;
     let hasEnteredHero = false;
     let lastScrollY = window.scrollY;
     let scrollDirection = 0;
@@ -653,8 +707,8 @@ export default function Home() {
       return nearestExit;
     }
 
-    function getIntroductionProgress() {
-      if (!introduction) return 0;
+    function getIntroductionProgress(top = introduction?.getBoundingClientRect().top) {
+      if (!introduction || top === undefined) return 0;
 
       const scrollDistance = Math.max(
         1,
@@ -662,7 +716,7 @@ export default function Home() {
       );
       return Math.min(
         1,
-        Math.max(0, -introduction.getBoundingClientRect().top / scrollDistance)
+        Math.max(0, -top / scrollDistance)
       );
     }
 
@@ -727,6 +781,54 @@ export default function Home() {
       return portfolioScrollMetricsCache;
     }
 
+    function updateToolkitGrid(ramp: number, progress: number) {
+      if (ramp === lastToolkitGridRamp) return;
+
+      const hidden = progress > 0.05 ? "false" : "true";
+      if (portfolioSkillsGrid?.getAttribute("aria-hidden") !== hidden) {
+        portfolioSkillsGrid?.setAttribute("aria-hidden", hidden);
+      }
+      const travel = Math.min(window.innerWidth * 0.14, 180);
+      const ease = (elapsed: number) => {
+        const t = Math.min(1, Math.max(0, elapsed / itemDuration));
+        return t * t * (3 - 2 * t);
+      };
+
+      for (const card of toolkitItems) {
+        const enter = ease(ramp - (card.secondPage ? 0.7 : 0) - card.delay);
+        const exit = card.secondPage ? 0 : ease(ramp - 0.32 - card.exitDelay);
+        const next = enter * (1 - exit);
+        if (next === card.progress) continue;
+
+        const { item } = card;
+        if (
+          !Number.isFinite(card.progress) ||
+          (card.progress > 0.05) !== (next > 0.05)
+        ) {
+          item.setAttribute("aria-hidden", next > 0.05 ? "false" : "true");
+        }
+        const offset = card.direction * travel * (exit > 0 ? exit : 1 - enter);
+        item.style.opacity = String(next);
+        item.style.transform = `translateX(${offset}px)`;
+        card.progress = next;
+      }
+
+      // Keep the stars synchronized within a panel, including staggered entries.
+      portfolioSkillsGrid?.classList.toggle(
+        "show-tools",
+        ramp > 0 && ramp < 0.56
+      );
+      portfolioSkillsGrid?.classList.toggle("show-skills", ramp > 0.7);
+      lastToolkitGridRamp = ramp;
+    }
+
+    function resetPortfolioZoom() {
+      portfolioStage?.classList.remove("is-zooming");
+      portfolioStage?.style.removeProperty("transform");
+      portfolioStage?.style.removeProperty("transform-origin");
+      portfolioZoomFocus = null;
+    }
+
     function updatePortfolioProgress() {
       const metrics = getPortfolioScrollMetrics();
       if (!metrics || !portfolioMediaCards?.length || prefersReducedMotion) {
@@ -742,6 +844,10 @@ export default function Home() {
         mediaScrollDistance,
       } = metrics;
       const scrolledDistance = Math.max(0, window.scrollY - sectionTop);
+      const previousDistance = lastPortfolioDistance;
+      // Before the portfolio enters, scrolling only changes the introduction.
+      if (scrolledDistance === lastPortfolioDistance) return;
+      lastPortfolioDistance = scrolledDistance;
       const mediaProgress = Math.min(
         1,
         scrolledDistance / mediaScrollDistance
@@ -754,6 +860,10 @@ export default function Home() {
             (transitionScrollDistance * 0.8)
         )
       );
+      if (previewCovered !== (sectionThreeProgress === 1)) {
+        previewCovered = sectionThreeProgress === 1;
+        syncPreview();
+      }
       const toolkitExitRamp = Math.min(
         1,
         Math.max(
@@ -778,6 +888,19 @@ export default function Home() {
       );
       const toolkitGridProgress =
         toolkitGridRamp * toolkitGridRamp * (3 - 2 * toolkitGridRamp);
+      updateToolkitGrid(toolkitGridRamp, toolkitGridProgress);
+
+      // Once the heading has left, only the cards move until the stage unpins.
+      const gridStart = animationScrollDistance + window.innerHeight * 2;
+      if (previousDistance >= gridStart && scrolledDistance >= gridStart) {
+        if ((previousDistance > scrollDistance) !== (scrolledDistance > scrollDistance)) {
+          portfolioStage?.style.setProperty(
+            "z-index",
+            scrolledDistance > scrollDistance ? "0" : "5"
+          );
+        }
+        return;
+      }
       const easedZoomProgress =
         sectionThreeProgress *
         sectionThreeProgress *
@@ -819,7 +942,7 @@ export default function Home() {
         "--space-transition-opacity",
         String(easedSpaceTransitionProgress)
       );
-      portfolioMediaFinalPage?.style.setProperty(
+      portfolioMediaFinalContent?.style.setProperty(
         "--toolkit-kicker-progress",
         String(
           getToolkitTextProgress(
@@ -829,11 +952,11 @@ export default function Home() {
           )
         )
       );
-      portfolioMediaFinalPage?.style.setProperty(
+      portfolioMediaFinalContent?.style.setProperty(
         "--toolkit-heading-progress",
         String(toolkitHeadingProgress)
       );
-      portfolioMediaFinalPage?.style.setProperty(
+      portfolioMediaFinalContent?.style.setProperty(
         "--toolkit-description-progress",
         String(
           getToolkitTextProgress(
@@ -843,72 +966,6 @@ export default function Home() {
           )
         )
       );
-      portfolioMediaFinalPage?.style.setProperty(
-        "--toolkit-exit-progress",
-        String(toolkitExitProgress)
-      );
-      if (toolkitGridRamp !== lastToolkitGridRamp) {
-        portfolioSkillsGrid?.setAttribute(
-          "aria-hidden",
-          toolkitGridProgress > 0.05 ? "false" : "true"
-        );
-        const toolkitPageSize = portfolioSkillItems
-          ? Math.ceil(portfolioSkillItems.length / 2)
-          : 0;
-        const toolkitItemAnimationDuration = 0.06;
-        const toolkitItemSequenceSpan = 0.24;
-        const toolkitItemStagger =
-          toolkitPageSize > 1
-            ? (toolkitItemSequenceSpan - toolkitItemAnimationDuration) /
-              (toolkitPageSize - 1)
-            : 0;
-        portfolioSkillItems?.forEach((item, index) => {
-          const pageIndex = Math.floor(index / toolkitPageSize);
-          const itemIndex = index % toolkitPageSize;
-          const getItemProgress = (start: number, staggerIndex: number) => {
-            const itemRamp = Math.min(
-              1,
-              Math.max(
-                0,
-                (toolkitGridRamp -
-                  start -
-                  staggerIndex * toolkitItemStagger) /
-                  toolkitItemAnimationDuration
-              )
-            );
-            return itemRamp * itemRamp * (3 - 2 * itemRamp);
-          };
-          const enterProgress = getItemProgress(
-            pageIndex === 0 ? 0 : 0.7,
-            itemIndex
-          );
-          const exitProgress =
-            pageIndex === 0
-              ? getItemProgress(0.32, toolkitPageSize - 1 - itemIndex)
-              : 0;
-          const itemProgress = enterProgress * (1 - exitProgress);
-          item.style.setProperty(
-            "--toolkit-item-progress",
-            String(itemProgress)
-          );
-          item.setAttribute(
-            "aria-hidden",
-            itemProgress > 0.05 ? "false" : "true"
-          );
-          const offsetProgress =
-            exitProgress > 0 ? exitProgress : 1 - enterProgress;
-          const enterDirection = item.classList.contains("is-left") ? -1 : 1;
-          const itemOffset =
-            enterDirection *
-            Math.min(window.innerWidth * 0.14, 180) *
-            offsetProgress;
-          item.style.setProperty(
-            "--toolkit-item-offset-x",
-            `${itemOffset}px`
-          );
-        });
-        lastToolkitGridRamp = toolkitGridRamp;
-      }
       const sequenceProgress = mediaProgress * portfolioMediaCards.length;
       if (sequenceProgress !== lastMediaSequenceProgress) {
         const activeIndex = Math.min(
@@ -984,8 +1041,7 @@ export default function Home() {
         portfolioZoomViewportWidth !== window.innerWidth ||
         portfolioZoomViewportHeight !== window.innerHeight;
       if (viewportChanged) {
-        portfolioStage?.classList.remove("is-zooming");
-        portfolioZoomFocus = null;
+        resetPortfolioZoom();
         portfolioZoomViewportWidth = window.innerWidth;
         portfolioZoomViewportHeight = window.innerHeight;
       }
@@ -996,15 +1052,14 @@ export default function Home() {
       );
 
       if (sectionThreeProgress <= 0) {
-        portfolioStage?.classList.remove("is-zooming");
-        portfolioZoomFocus = null;
+        resetPortfolioZoom();
         portfolioMediaStage?.style.setProperty("z-index", "1");
         return;
       }
 
       portfolioMediaStage?.style.setProperty("z-index", "6");
       if (!portfolioZoomFocus && portfolioStage && portfolioMediaFinalPage) {
-        portfolioStage.classList.remove("is-zooming");
+        resetPortfolioZoom();
         const stageRect = portfolioStage.getBoundingClientRect();
         const finalPageRect = portfolioMediaFinalPage.getBoundingClientRect();
         portfolioZoomFocus = {
@@ -1046,7 +1101,7 @@ export default function Home() {
         "--toolkit-overlay-offset-y",
         `${(window.innerHeight / 2 - portfolioZoomFocus.centerY) / zoomCoverScale}px`
       );
-      portfolioMediaFinalPage?.style.setProperty(
+      portfolioMediaFinalContent?.style.setProperty(
         "--toolkit-exit-offset-y",
         `${(-window.innerHeight * toolkitExitProgress) / zoomCoverScale}px`
       );
@@ -1057,38 +1112,26 @@ export default function Home() {
       const zoomScale =
         targetZoomScale *
         ((perspectiveDistance - zoomDepth) / perspectiveDistance);
-      portfolioStage.style.setProperty(
-        "--portfolio-zoom-origin-x",
-        `${portfolioZoomFocus.originX}px`
-      );
-      portfolioStage.style.setProperty(
-        "--portfolio-zoom-origin-y",
-        `${portfolioZoomFocus.originY}px`
-      );
-      portfolioStage.style.setProperty(
-        "--portfolio-zoom-depth",
-        `${zoomDepth}px`
-      );
-      portfolioStage.style.setProperty(
-        "--portfolio-zoom-scale",
-        String(zoomScale)
-      );
-      portfolioStage.style.setProperty(
-        "--portfolio-zoom-rotate-y",
-        `${Math.sin(easedZoomProgress * Math.PI) * -8}deg`
-      );
-      portfolioStage.style.setProperty(
-        "--portfolio-zoom-rotate-z",
-        `${Math.sin(easedZoomProgress * Math.PI) * -1.5}deg`
-      );
+      // A direct transform avoids invalidating inherited styles on every card.
+      const tilt = Math.sin(easedZoomProgress * Math.PI);
+      portfolioStage.style.transformOrigin =
+        `${portfolioZoomFocus.originX}px ${portfolioZoomFocus.originY}px`;
+      portfolioStage.style.transform =
+        `perspective(1200px) translateZ(${zoomDepth}px) ` +
+        `rotateY(${tilt * -8}deg) rotateZ(${tilt * -1.5}deg) scale(${zoomScale})`;
       portfolioStage.classList.add("is-zooming");
     }
 
     function updateSunProgress() {
       if (!introduction) return;
+      if (
+        introFinished &&
+        portfolioScrollMetricsCache &&
+        window.scrollY >= portfolioScrollMetricsCache.sectionTop
+      ) return;
 
       const sectionTop = introduction.getBoundingClientRect().top;
-      const progress = getIntroductionProgress();
+      const progress = getIntroductionProgress(sectionTop);
       const currentTime = performance.now();
       if (
         polaroidProgress < 1 &&
@@ -1102,54 +1145,6 @@ export default function Home() {
         completePolaroidEntrance(
           polaroidEntranceScrollProgress,
           currentTime
-        );
-      }
-
-      const flagTime = currentTime / 1000;
-      const flagMotion =
-        polaroidArrivalTime > 0
-          ? Math.min(1, (currentTime - polaroidArrivalTime) / 900)
-          : 0;
-      const flagSway = Math.sin(flagTime * 1.5);
-      const flagRipple = Math.sin(flagTime * 3.2 + 0.8);
-      const flagFlutter = Math.sin(flagTime * 4.7 + 1.4);
-      const windEnvelope = Math.sin(Math.PI * polaroidProgress);
-      const windSway =
-        Math.sin(polaroidProgress * Math.PI * 4) * windEnvelope;
-      const windWave =
-        Math.sin(polaroidProgress * Math.PI * 7 + 0.6) * windEnvelope;
-      const windFlutter =
-        Math.sin(polaroidProgress * Math.PI * 6 + 0.4) * windEnvelope;
-
-      if (polaroid && !prefersReducedMotion) {
-        const distanceRemaining = 1 - polaroidProgress;
-        const horizontalMotionScale = window.innerWidth <= 650 ? 0.75 : 1;
-        const polaroidX =
-          distanceRemaining * -110 +
-          windSway * 95 +
-          windWave * 30 +
-          flagMotion * (flagSway * 3 + flagRipple * 1.5);
-        const polaroidY =
-          distanceRemaining * 120 +
-          windFlutter * 16 +
-          flagMotion * flagFlutter * 4;
-
-        polaroid.style.setProperty(
-          "--polaroid-x",
-          `${polaroidX * horizontalMotionScale}px`
-        );
-        polaroid.style.setProperty("--polaroid-y", `${polaroidY}px`);
-        polaroid.style.setProperty(
-          "--polaroid-z",
-          `${distanceRemaining * -760}px`
-        );
-        polaroid.style.setProperty(
-          "--polaroid-scale",
-          String(0.22 + polaroidProgress * 0.78)
-        );
-        polaroid.style.setProperty(
-          "--polaroid-blur",
-          `${distanceRemaining * 5}px`
         );
       }
 
@@ -1211,6 +1206,7 @@ export default function Home() {
         portfolioSection &&
           portfolioSection.getBoundingClientRect().top <= 1
       );
+      introFinished = hasEnteredPortfolio;
       portfolioSection?.style.setProperty(
         "--portfolio-section-background",
         sunProgress >= sunCoverageProgress || hasEnteredPortfolio
@@ -1231,6 +1227,103 @@ export default function Home() {
         hasEnteredPortfolio ? 1 : 0
       );
       const sceneOpacity = 1 - copyExitProgress;
+      sunrise.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      sunrise.style.opacity = hasEnteredPortfolio ? "0" : "1";
+      sectionTwoTransition?.style.setProperty(
+        "--section-two-transition-opacity",
+        String(
+          hasEnteredPortfolio ? 0 : easedSectionTwoTransitionProgress
+        )
+      );
+      sectionTwoTransition?.style.setProperty(
+        "--section-two-transition-offset",
+        `${(1 - easedSectionTwoTransitionProgress) * 32}px`
+      );
+      sunrise.parentElement?.style.setProperty(
+        "--sun-wash-opacity",
+        String(orangeWash)
+      );
+
+      if (copyExitProgress > 0) {
+        introductionCopy.classList.add("is-exiting");
+        introductionCopy.style.opacity = String(1 - copyExitProgress);
+        introductionCopy.style.transform =
+          heroReturnExitProgress > sunCopyExitProgress
+            ? "translateY(0)"
+            : `translate(${-48 * copyExitProgress}px, ${-16 * copyExitProgress}px)`;
+      } else {
+        introductionCopy.classList.remove("is-exiting");
+        introductionCopy.style.removeProperty("opacity");
+        introductionCopy.style.removeProperty("transform");
+      }
+
+      // The sun keeps zooming after the copy, clouds and photo have faded.
+      // Avoid running the SVG displacement filter while the photo is invisible.
+      if (sceneOpacity === 0) {
+        if (!sceneHidden) {
+          polaroid?.style.setProperty("--polaroid-opacity", "0");
+          introductionClouds?.forEach((cloud) => {
+            cloud.style.opacity = "0";
+          });
+          sceneHidden = true;
+        }
+        return;
+      }
+      if (sceneHidden) {
+        sceneHidden = false;
+        if (introductionCopy.classList.contains("is-visible")) {
+          schedulePolaroidAnimation();
+        }
+      }
+
+      const flagTime = currentTime / 1000;
+      const flagMotion =
+        polaroidArrivalTime > 0
+          ? Math.min(1, (currentTime - polaroidArrivalTime) / 900)
+          : 0;
+      const flagSway = Math.sin(flagTime * 1.5);
+      const flagRipple = Math.sin(flagTime * 3.2 + 0.8);
+      const flagFlutter = Math.sin(flagTime * 4.7 + 1.4);
+      const windEnvelope = Math.sin(Math.PI * polaroidProgress);
+      const windSway =
+        Math.sin(polaroidProgress * Math.PI * 4) * windEnvelope;
+      const windWave =
+        Math.sin(polaroidProgress * Math.PI * 7 + 0.6) * windEnvelope;
+      const windFlutter =
+        Math.sin(polaroidProgress * Math.PI * 6 + 0.4) * windEnvelope;
+
+      if (polaroid && !prefersReducedMotion) {
+        const distanceRemaining = 1 - polaroidProgress;
+        const horizontalMotionScale = window.innerWidth <= 650 ? 0.75 : 1;
+        const polaroidX =
+          distanceRemaining * -110 +
+          windSway * 95 +
+          windWave * 30 +
+          flagMotion * (flagSway * 3 + flagRipple * 1.5);
+        const polaroidY =
+          distanceRemaining * 120 +
+          windFlutter * 16 +
+          flagMotion * flagFlutter * 4;
+
+        polaroid.style.setProperty(
+          "--polaroid-x",
+          `${polaroidX * horizontalMotionScale}px`
+        );
+        polaroid.style.setProperty("--polaroid-y", `${polaroidY}px`);
+        polaroid.style.setProperty(
+          "--polaroid-z",
+          `${distanceRemaining * -760}px`
+        );
+        polaroid.style.setProperty(
+          "--polaroid-scale",
+          String(0.22 + polaroidProgress * 0.78)
+        );
+        polaroid.style.setProperty(
+          "--polaroid-blur",
+          `${distanceRemaining * 5}px`
+        );
+      }
+
       const sceneMotionProgress =
         heroReturnExitProgress > sunCopyExitProgress ? 0 : copyExitProgress;
       const flagBend =
@@ -1261,22 +1354,6 @@ export default function Home() {
         Math.sin(Math.PI * sceneMotionProgress) *
         48;
 
-      sunrise.style.setProperty("--sun-scale", String(scale));
-      sunrise.style.opacity = hasEnteredPortfolio ? "0" : "1";
-      sectionTwoTransition?.style.setProperty(
-        "--section-two-transition-opacity",
-        String(
-          hasEnteredPortfolio ? 0 : easedSectionTwoTransitionProgress
-        )
-      );
-      sectionTwoTransition?.style.setProperty(
-        "--section-two-transition-offset",
-        `${(1 - easedSectionTwoTransitionProgress) * 32}px`
-      );
-      sunrise.parentElement?.style.setProperty(
-        "--sun-wash-opacity",
-        String(orangeWash)
-      );
       polaroid?.style.setProperty(
         "--polaroid-opacity",
         String(polaroidProgress * sceneOpacity)
@@ -1285,7 +1362,10 @@ export default function Home() {
         "--polaroid-bend",
         String(paperBend)
       );
-      paperCurlMap?.setAttribute("scale", String(paperBend * 60));
+      const curlScale = String(paperBend * 60);
+      if (paperCurlMap && paperCurlMap.getAttribute("scale") !== curlScale) {
+        paperCurlMap.setAttribute("scale", curlScale);
+      }
       polaroid?.style.setProperty(
         "--polaroid-rotate-x",
         `${polaroidRotateX}deg`
@@ -1327,19 +1407,6 @@ export default function Home() {
           `${exitVector.y * sceneMotionProgress}px`
         );
       });
-
-      if (copyExitProgress > 0) {
-        introductionCopy.classList.add("is-exiting");
-        introductionCopy.style.opacity = String(1 - copyExitProgress);
-        introductionCopy.style.transform =
-          heroReturnExitProgress > sunCopyExitProgress
-            ? "translateY(0)"
-            : `translate(${-48 * copyExitProgress}px, ${-16 * copyExitProgress}px)`;
-      } else {
-        introductionCopy.classList.remove("is-exiting");
-        introductionCopy.style.removeProperty("opacity");
-        introductionCopy.style.removeProperty("transform");
-      }
     }
 
     function scheduleSunProgress() {
@@ -1379,7 +1446,7 @@ export default function Home() {
         scheduleSunProgress();
         if (
           polaroidProgress < 1 ||
-          introductionCopy?.classList.contains("is-visible")
+          (!sceneHidden && introductionCopy?.classList.contains("is-visible"))
         ) {
           schedulePolaroidAnimation();
         }
@@ -1462,9 +1529,9 @@ export default function Home() {
           toolkitScrollStep = 0;
         }
       }
+      updateScrollStepControls();
       updatePortfolioProgress();
       scheduleSunProgress();
-      updateScrollStepControls();
     }
 
     function getToolkitScrollStops() {
@@ -2322,7 +2389,10 @@ export default function Home() {
 
     function resize() {
       portfolioScrollMetricsCache = null;
+      introFinished = false;
+      lastPortfolioDistance = Number.NaN;
       lastToolkitGridRamp = Number.NaN;
+      for (const card of toolkitItems) card.progress = Number.NaN;
       lastMediaSequenceProgress = Number.NaN;
       width = field!.clientWidth;
       height = field!.clientHeight;
@@ -2605,6 +2675,8 @@ export default function Home() {
     const bookTransitionReverseVideo = bookTransitionReverseVideoRef.current;
     return () => {
       isRunning = false;
+      previewObserver?.disconnect();
+      gridObserver?.disconnect();
       cancelAnimationFrame(animationId);
       document.removeEventListener(
         "visibilitychange",
@@ -3221,7 +3293,7 @@ export default function Home() {
                         <div className="portfolio-media-photo">
                           {project.type === "video" ? (
                             <video
-                              src={project.src}
+                              data-src={project.src}
                               autoPlay
                               loop
                               muted
@@ -3245,6 +3317,7 @@ export default function Home() {
                       <div className="portfolio-media-caption">
                         <Link
                           href={`/projects/${number}`}
+                          prefetch={false}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -3331,7 +3404,7 @@ export default function Home() {
             playsInline
             preload="none"
           >
-            <source src="/open-book-transition.mp4" type="video/mp4" />
+            <source src="/project-09-transition.mp4" type="video/mp4" />
             {t.videoUnsupported}
           </video>
           <video
@@ -3349,8 +3422,10 @@ export default function Home() {
           </video>
           <img
             ref={bookTransitionPhotoRef}
+            loading="lazy"
+            decoding="async"
             className="achievement-transition-photo"
-            src="/bg_buku.png"
+            src="/bg_buku.webp"
             alt={t.openBookOnTable}
             aria-hidden="true"
           />

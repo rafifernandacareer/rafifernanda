@@ -101,24 +101,29 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
     controls.minDistance = 2;
     controls.maxDistance = 8;
 
+    // OrbitControls emits change while damping is moving the camera.
+    const requestRender = () => {
+      if (animationFrame || cancelled) return;
+      animationFrame = window.requestAnimationFrame(() => {
+        animationFrame = 0;
+        controls?.update();
+        renderer.render(scene, camera);
+      });
+    };
+    controls.addEventListener("change", requestRender);
+
     const resize = () => {
       const { clientWidth, clientHeight } = stage;
       if (clientWidth === 0 || clientHeight === 0) return;
       camera.aspect = clientWidth / clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(clientWidth, clientHeight, false);
+      requestRender();
     };
 
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
     resize();
-
-    const render = () => {
-      animationFrame = window.requestAnimationFrame(render);
-      controls?.update();
-      renderer.render(scene, camera);
-    };
-    render();
 
     const addModelToScene = (loadedGeometry: ReturnType<STLLoader["parse"]>) => {
       if (cancelled) {
@@ -158,6 +163,7 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
         scene.add(new Mesh(geometry, material));
         controls?.target.set(0, 0, 0);
         controls?.update();
+        requestRender();
         setStatus("ready");
       } catch (error) {
         geometry.dispose();
@@ -243,6 +249,7 @@ export default function ProjectStlViewer({ src }: ProjectStlViewerProps) {
       abortController.abort();
       window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
+      controls?.removeEventListener("change", requestRender);
       controls?.dispose();
       geometry?.dispose();
       material?.dispose();

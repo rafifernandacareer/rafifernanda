@@ -213,7 +213,7 @@ const projectFiveMedia = [
   },
   {
     type: "PHOTO",
-    src: "/project-05-codm-weapon-promo.png",
+    src: "/project-05-codm-weapon-promo.webp",
     alt: "Poster promo Call of Duty Mobile dengan senjata legendaris.",
     width: 768,
     height: 960,
@@ -227,7 +227,7 @@ const projectFiveMedia = [
   },
   {
     type: "PHOTO",
-    src: "/project-05-segerin-banner.png",
+    src: "/project-05-segerin-banner.webp",
     alt: "Banner SegeRin dengan judul Segar Setiap Saat.",
     width: 3325,
     height: 491,
@@ -248,49 +248,49 @@ const projectFiveMedia = [
   },
   {
     type: "PHOTO",
-    src: "/project-05-leo-putra-ring-ad.png",
+    src: "/project-05-leo-putra-ring-ad.webp",
     alt: "Poster produk cincin emas dari Toko Mas Leo Putra.",
     width: 768,
     height: 768,
   },
   {
     type: "PHOTO",
-    src: "/project-05-leo-putra-pendant-ad.png",
+    src: "/project-05-leo-putra-pendant-ad.webp",
     alt: "Poster kalung emas dari Toko Mas Leo Putra.",
     width: 768,
     height: 768,
   },
   {
     type: "PHOTO",
-    src: "/project-05-segerin-drinks-promo.png",
+    src: "/project-05-segerin-drinks-promo.webp",
     alt: "Poster promosi menu minuman SegeRin.",
     width: 768,
     height: 1379,
   },
   {
     type: "PHOTO",
-    src: "/project-05-segerin-fruit-drinks.png",
+    src: "/portfolio-project-05.webp",
     alt: "Poster promosi tiga varian minuman SegeRin.",
     width: 1228,
     height: 768,
   },
   {
     type: "PHOTO",
-    src: "/project-05-segerin-milo-promo.png",
+    src: "/project-05-segerin-milo-promo.webp",
     alt: "Poster promo Milo SegeRin.",
     width: 768,
     height: 768,
   },
   {
     type: "PHOTO",
-    src: "/project-05-segerin-qris-promo.png",
+    src: "/project-05-segerin-qris-promo.webp",
     alt: "Poster pembayaran QRIS SegeRin.",
     width: 768,
     height: 1172,
   },
   {
     type: "PHOTO",
-    src: "/project-05-segerin-sugar-options.png",
+    src: "/project-05-segerin-sugar-options.webp",
     alt: "Infografik pilihan kadar gula minuman SegeRin.",
     width: 1152,
     height: 768,
@@ -439,42 +439,42 @@ const projectSevenMedia = [
 const projectNineMedia = [
   {
     type: "PHOTO",
-    src: "/project-09-point-blank.png",
+    src: "/portfolio-project-09.webp",
     alt: "Poster promosi akun Point Blank Fiper Store.",
     width: 768,
     height: 1024,
   },
   {
     type: "PHOTO",
-    src: "/project-09-gmail.png",
+    src: "/project-09-gmail.webp",
     alt: "Poster promosi penjualan akun Gmail fresh Fiper Store.",
     width: 768,
     height: 1024,
   },
   {
     type: "PHOTO",
-    src: "/project-09-paypal.png",
+    src: "/project-09-paypal.webp",
     alt: "Poster promosi saldo PayPal Fiper Store.",
     width: 768,
     height: 1024,
   },
   {
     type: "PHOTO",
-    src: "/project-09-call-of-duty.png",
+    src: "/project-09-call-of-duty.webp",
     alt: "Poster jasa rank Call of Duty Mobile Fiper Store.",
     width: 768,
     height: 1024,
   },
   {
     type: "PHOTO",
-    src: "/project-09-rings.png",
+    src: "/project-09-rings.webp",
     alt: "Render sepasang cincin perak dengan berlian.",
     width: 1024,
     height: 768,
   },
   {
     type: "PHOTO",
-    src: "/project-09-gallery-wall.png",
+    src: "/project-09-gallery-wall.webp",
     alt: "Ilustrasi dinding biru dengan bingkai foto dan meja kayu.",
     width: 768,
     height: 1365,
@@ -502,14 +502,14 @@ const projectNineMedia = [
   },
   {
     type: "PHOTO",
-    src: "/project-09-character-sheet-1.png",
+    src: "/project-09-character-sheet-1.webp",
     alt: "Character sheet Rin dengan berbagai pose dan ekspresi.",
     width: 1152,
     height: 768,
   },
   {
     type: "PHOTO",
-    src: "/project-09-character-sheet-2.png",
+    src: "/project-09-character-sheet-2.webp",
     alt: "Character sheet Baby Rin dengan berbagai pose dan ekspresi.",
     width: 768,
     height: 806,
@@ -801,7 +801,7 @@ export default function ProjectMediaTemplate({
             role="list"
             aria-label={`${t.mediaGallery} ${projectId}, ${t.column} ${columnIndex + 1}`}
           >
-            {column.map((media) => {
+            {column.map((media, index) => {
               if (media.type === "VIDEO") {
                 return (
                   <button
@@ -841,7 +841,7 @@ export default function ProjectMediaTemplate({
                       width={media.width}
                       height={media.height}
                       sizes="(max-width: 600px) 50vw, 25vw"
-                      loading="eager"
+                      loading={index === 0 ? "eager" : "lazy"}
                     />
                   </button>
                 );
@@ -863,7 +863,7 @@ export default function ProjectMediaTemplate({
                     width={media.width}
                     height={media.height}
                     sizes="(max-width: 600px) 50vw, 25vw"
-                    loading="eager"
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
                 </button>
               );
