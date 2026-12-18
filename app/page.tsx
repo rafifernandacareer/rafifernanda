@@ -20,6 +20,7 @@ type Orb = {
 type AchievementPhoto = {
   label: string;
   description?: string;
+  fit?: "fill" | "cover";
   left: number;
   top: number;
   width: number;
@@ -36,64 +37,57 @@ type AchievementZoom = {
 
 type MenuNavigationTarget = "home" | "about" | "portfolio" | "achievement";
 
+// Inner edges measured on the 768 x 1365 wall artwork.
+function frameBounds(x: number, y: number, width: number, height: number) {
+  return {
+    left: (x / 768) * 100,
+    top: (y / 1365) * 100,
+    width: (width / 768) * 100,
+    height: (height / 1365) * 100,
+  };
+}
+
 const achievementPhotos: AchievementPhoto[] = [
   {
     label: "Foto di bingkai sebelah kiri",
     description: "Online Food Business SEGERIN 2024 - Present",
-    left: 8.6,
-    top: 31.5,
-    width: 8.2,
-    height: 6,
+    ...frameBounds(68, 428, 60, 84),
     src: "/achievement-segerin.jpg",
   },
   {
     label: "Foto di bingkai atas kiri",
     description:
       "Data Collection Freelance at ConsultBae India Pvt Ltd. 2026",
-    left: 23.6,
-    top: 25.1,
-    width: 10.3,
-    height: 7.9,
+    ...frameBounds(181.5, 343, 78, 105.5),
     src: "/achievement-consultbae.jpg",
   },
-  { label: "Foto di bingkai bawah kiri", left: 22.8, top: 36.3, width: 11.7, height: 5.6 },
+  { label: "Foto di bingkai bawah kiri", ...frameBounds(174.5, 495.5, 90.5, 77) },
   {
     label: "Foto di bingkai tengah",
     description:
       "Bisnis Custom Perhiasan Fernanda Jewelry 2023 - Sekarang",
-    left: 39.8,
-    top: 31.6,
-    width: 14.5,
-    height: 10.5,
+    ...frameBounds(307.5, 430.5, 109.5, 144.5),
     src: "/achievement-fernanda-jewelry.jpg",
   },
   {
     label: "Foto di bingkai atas tengah",
     description: "Kegiatan Magang di Toko Mas Leo Putra 2022",
-    left: 60.3,
-    top: 21.2,
-    width: 15.4,
-    height: 12,
+    ...frameBounds(465.5, 294.5, 111, 152),
     src: "/achievement-clock-frame-photo.jpg",
   },
   {
     label: "Foto di bingkai hitam",
     description: "Bisnis Game Online Fiper Store 2021 - Sekarang",
-    left: 61.3,
-    top: 36.3,
-    width: 13.2,
-    height: 10,
+    ...frameBounds(470.5, 495.5, 102, 137),
     src: "/achievement-fiper-store.jpg",
   },
   {
     label: "Foto proyek konstruksi Rafi Fernanda",
     description:
       "Juara 1 Foto Konstruksi Indonesia oleh KemenPUPR dan LPJK 2019",
-    left: 80,
-    top: 28.5,
-    width: 16.5,
-    height: 8.5,
-    src: "/achievement-professional-photo-frame.jpg",
+    ...frameBounds(631, 406.5, 92, 80.5),
+    src: "/achievement-konstruksi-2019.jpg",
+    fit: "fill",
   },
 ];
 
@@ -172,7 +166,7 @@ const toolkitSkills = [
     row: 2,
   },
   { name: "MatrixGold", mark: "", icon: "matrixgold", rating: 3, isAdobe: false, row: 3 },
-  { name: "JewelCAD 5.1", mark: "", icon: "jewelcad", rating: 3, isAdobe: false, row: 4 },
+  { name: "Affinity", mark: "", icon: "affinity", rating: 3, isAdobe: false, row: 4 },
   {
     name: "Microsoft Office",
     mark: "",
@@ -321,13 +315,62 @@ function AchievementClock({
   );
 }
 
+function ClickHint() {
+  return (
+    <svg className="click-hint" aria-hidden="true" viewBox="0 0 32 32">
+      <circle cx="9" cy="7" r="6" fill="none" stroke="#4c6f82" strokeWidth="1" />
+      <path
+        d="M7 17V7a2 2 0 0 1 4 0v7-2a2 2 0 0 1 4 0v2-1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5c0 4-2 5-2 9H10c0-3-4-6-7-10-2-3 0-5 4-2Z"
+        fill="white" stroke="#263c48" strokeWidth="1" strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function useClickHint<T extends HTMLElement>(key: string) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const section = ref.current;
+    if (!section) return;
+    try {
+      if (localStorage.getItem(key)) return;
+    } catch {
+      // Storage may be disabled. Keep the hint usable for this visit.
+    }
+    section.setAttribute("data-show-hint", "");
+    function syncHint(event: StorageEvent) {
+      if (event.key === key && event.newValue) {
+        section?.removeAttribute("data-show-hint");
+      }
+    }
+    window.addEventListener("storage", syncHint);
+    return () => window.removeEventListener("storage", syncHint);
+  }, [key]);
+
+  function dismiss() {
+    ref.current?.removeAttribute("data-show-hint");
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      // The action must still work without storage access.
+    }
+  }
+
+  return [ref, dismiss] as const;
+}
+
 export default function Home() {
+  const [portfolioRef, dismissPortfolioHint] =
+    useClickHint<HTMLElement>("portfolio-see-more-clicked");
+  const [achievementWallRef, dismissAchievementHint] =
+    useClickHint<HTMLDivElement>("achievement-photo-clicked");
+  const [contactHintRef, dismissContactHint] =
+    useClickHint<HTMLAnchorElement>("contact-link-clicked");
   const { language, openLanguageSelector, t } = useLanguage();
   const fieldRef = useRef<HTMLDivElement>(null);
   const skillNavigationRef = useRef<(() => void) | null>(null);
   const menuNavigationRef =
     useRef<((target: MenuNavigationTarget) => void) | null>(null);
-  const achievementWallRef = useRef<HTMLDivElement>(null);
   const achievementZoomCloseButtonRef = useRef<HTMLButtonElement>(null);
   const achievementFrameTriggerRef = useRef<HTMLButtonElement | null>(null);
   const bookTransitionVideoRef = useRef<HTMLVideoElement>(null);
@@ -980,6 +1023,7 @@ export default function Home() {
         }
         portfolioMediaCards.forEach((card, index) => {
           const itemProgress = sequenceProgress - index;
+          card.classList.toggle("is-selected", index === activeIndex);
           let x = 120;
           let y = 0;
           let z = -420;
@@ -3082,7 +3126,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="content-section portfolio-section" id="portfolio">
+      <section ref={portfolioRef} className="content-section portfolio-section" id="portfolio">
         <div className="portfolio-stage">
           <div className="portfolio-copy">
             <p className="section-kicker">{t.selectedWorkKicker}</p>
@@ -3166,10 +3210,10 @@ export default function Home() {
                                   skill.icon === "english-proficiency" ||
                                   skill.icon === "graphic-design" ||
                                   skill.icon === "technical-drawing" ||
-                                  skill.icon === "jewelcad" ||
                                   skill.icon === "microsoft-office" ||
                                   skill.icon === "social-media-managing" ||
                                   skill.icon === "illustrating" ||
+                                  skill.icon === "affinity" ||
                                   skill.icon === "vscode" ? null : skill.icon === "ai-generative" ? (
                                     <svg viewBox="0 0 64 64">
                                       <path d="M32 6 37.5 24.5 56 30l-18.5 5.5L32 54l-5.5-18.5L8 30l18.5-5.5L32 6Z" />
@@ -3317,11 +3361,16 @@ export default function Home() {
                       <div className="portfolio-media-caption">
                         <Link
                           href={`/projects/${number}`}
+                          onClick={dismissPortfolioHint}
+                          onAuxClick={(event) => {
+                            if (event.button === 1) dismissPortfolioHint();
+                          }}
                           prefetch={false}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
                           {t.seeMore}
+                          <ClickHint />
                         </Link>
                         <span>{mediaCategory}</span>
                       </div>
@@ -3374,7 +3423,7 @@ export default function Home() {
                 alt=""
                 fill
                 sizes="14vw"
-                style={{ objectFit: "cover" }}
+                style={{ objectFit: photo.fit ?? "cover" }}
               />
             </div>
           ))}
@@ -3390,10 +3439,13 @@ export default function Home() {
                 width: `${photo.width}%`,
                 height: `${photo.height}%`,
               }}
-              onClick={(event) =>
-                zoomToAchievementPhoto(photo, event.currentTarget)
-              }
-            />
+              onClick={(event) => {
+                dismissAchievementHint();
+                zoomToAchievementPhoto(photo, event.currentTarget);
+              }}
+            >
+              {photo.src === "/achievement-fernanda-jewelry.jpg" && <ClickHint />}
+            </button>
           ))}
           <AchievementClock gradientId="achievement-clock-face" />
           <video
@@ -3441,11 +3493,16 @@ export default function Home() {
           />
           <a
             className="achievement-contact-link achievement-contact-link--email"
+            ref={contactHintRef}
+            onClick={dismissContactHint}
             href="mailto:rafifernanda.career@gmail.com"
             aria-label={t.emailRafi}
-          />
+          >
+            <ClickHint />
+          </a>
           <a
             className="achievement-contact-link achievement-contact-link--instagram"
+            onClick={dismissContactHint}
             href="https://www.instagram.com/rafifernanda_/"
             target="_blank"
             rel="noreferrer"
@@ -3453,6 +3510,7 @@ export default function Home() {
           />
           <a
             className="achievement-contact-link achievement-contact-link--phone"
+            onClick={dismissContactHint}
             href="https://wa.me/625171607162"
             target="_blank"
             rel="noreferrer"

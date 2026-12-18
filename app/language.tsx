@@ -119,9 +119,9 @@ const translations = {
       "Photography",
       "Videography",
       "Graphic Design",
-      "Illustration",
+      "Multimedia Editing",
       "3D CAD",
-      "AI Generative",
+      "Apps / Web",
     ],
     portfolioAlts: [
       "A boat and the reflection of the Indonesian flag by the shore.",
@@ -254,9 +254,9 @@ const translations = {
       "Fotografi",
       "Videografi",
       "Desain Grafis",
-      "Ilustrasi",
+      "Multimedia Editing",
       "CAD 3D",
-      "AI Generatif",
+      "Apps / Web",
     ],
     portfolioAlts: [
       "Perahu dan pantulan bendera merah putih di tepi pantai.",

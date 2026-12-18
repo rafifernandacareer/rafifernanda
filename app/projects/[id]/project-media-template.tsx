@@ -358,9 +358,69 @@ const projectFiveMedia = [
     width: 1224,
     height: 768,
   },
-] as const;
-
-const projectSixMedia = [
+  {
+    type: "PHOTO",
+    src: "/portfolio-project-09.webp",
+    alt: "Poster promosi akun Point Blank Fiper Store.",
+    width: 768,
+    height: 1024,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-gmail.webp",
+    alt: "Poster promosi penjualan akun Gmail fresh Fiper Store.",
+    width: 768,
+    height: 1024,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-paypal.webp",
+    alt: "Poster promosi saldo PayPal Fiper Store.",
+    width: 768,
+    height: 1024,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-call-of-duty.webp",
+    alt: "Poster jasa rank Call of Duty Mobile Fiper Store.",
+    width: 768,
+    height: 1024,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-rings.webp",
+    alt: "Render sepasang cincin perak dengan berlian.",
+    width: 1024,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-gallery-wall.webp",
+    alt: "Ilustrasi dinding biru dengan bingkai foto dan meja kayu.",
+    width: 768,
+    height: 1365,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-contact-book.jpeg",
+    alt: "Desain halaman kontak pada buku terbuka.",
+    width: 756,
+    height: 1344,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-character-sheet-1.webp",
+    alt: "Character sheet Rin dengan berbagai pose dan ekspresi.",
+    width: 1152,
+    height: 768,
+  },
+  {
+    type: "PHOTO",
+    src: "/project-09-character-sheet-2.webp",
+    alt: "Character sheet Baby Rin dengan berbagai pose dan ekspresi.",
+    width: 768,
+    height: 806,
+  },
   {
     type: "PHOTO",
     src: "/project-06-fantasy-battle.jpg",
@@ -376,6 +436,32 @@ const projectSixMedia = [
     height: 961,
   },
 ] as const;
+
+const projectTenMedia = [
+  {
+    type: "VIDEO",
+    src: "/project-09-transition.mp4",
+    title: "Video transisi",
+    width: 720,
+    height: 1280,
+  },
+  {
+    type: "VIDEO",
+    src: "/project-09-kungfu.mp4",
+    title: "Video kungfu",
+    width: 720,
+    height: 1280,
+  },
+  {
+    type: "VIDEO",
+    src: "/project-09-dance.mp4",
+    title: "Video dance",
+    width: 728,
+    height: 1266,
+  },
+] as const;
+
+const projectSixMedia = projectTenMedia;
 
 const projectSevenMedia = [
   {
@@ -436,130 +522,11 @@ const projectSevenMedia = [
   },
 ] as const;
 
-const projectNineMedia = [
-  {
-    type: "PHOTO",
-    src: "/portfolio-project-09.webp",
-    alt: "Poster promosi akun Point Blank Fiper Store.",
-    width: 768,
-    height: 1024,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-gmail.webp",
-    alt: "Poster promosi penjualan akun Gmail fresh Fiper Store.",
-    width: 768,
-    height: 1024,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-paypal.webp",
-    alt: "Poster promosi saldo PayPal Fiper Store.",
-    width: 768,
-    height: 1024,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-call-of-duty.webp",
-    alt: "Poster jasa rank Call of Duty Mobile Fiper Store.",
-    width: 768,
-    height: 1024,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-rings.webp",
-    alt: "Render sepasang cincin perak dengan berlian.",
-    width: 1024,
-    height: 768,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-gallery-wall.webp",
-    alt: "Ilustrasi dinding biru dengan bingkai foto dan meja kayu.",
-    width: 768,
-    height: 1365,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-contact-book.jpeg",
-    alt: "Desain halaman kontak pada buku terbuka.",
-    width: 756,
-    height: 1344,
-  },
-  {
-    type: "VIDEO",
-    src: "/project-09-transition.mp4",
-    title: "Video transisi Project 09",
-    width: 720,
-    height: 1280,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-authentic-card.jpeg",
-    alt: "Desain kartu autentik Fernanda Jewelry.",
-    width: 1224,
-    height: 768,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-character-sheet-1.webp",
-    alt: "Character sheet Rin dengan berbagai pose dan ekspresi.",
-    width: 1152,
-    height: 768,
-  },
-  {
-    type: "PHOTO",
-    src: "/project-09-character-sheet-2.webp",
-    alt: "Character sheet Baby Rin dengan berbagai pose dan ekspresi.",
-    width: 768,
-    height: 806,
-  },
-  {
-    type: "VIDEO",
-    src: "/project-09-kungfu.mp4",
-    title: "Video kungfu",
-    width: 720,
-    height: 1280,
-  },
-  {
-    type: "VIDEO",
-    src: "/project-09-dance.mp4",
-    title: "Video dance",
-    width: 728,
-    height: 1266,
-  },
-] as const;
-
-const projectTenMedia = [
-  {
-    type: "VIDEO",
-    src: "/project-09-transition.mp4",
-    title: "Video transisi",
-    width: 720,
-    height: 1280,
-  },
-  {
-    type: "VIDEO",
-    src: "/project-09-kungfu.mp4",
-    title: "Video kungfu",
-    width: 720,
-    height: 1280,
-  },
-  {
-    type: "VIDEO",
-    src: "/project-09-dance.mp4",
-    title: "Video dance",
-    width: 728,
-    height: 1266,
-  },
-] as const;
-
 type ProjectMedia =
   | (typeof projectOneMedia)[number]
   | (typeof projectFiveMedia)[number]
   | (typeof projectSixMedia)[number]
   | (typeof projectSevenMedia)[number]
-  | (typeof projectNineMedia)[number]
   | (typeof projectTenMedia)[number];
 type ProjectPhoto = Extract<ProjectMedia, { type: "PHOTO" }>;
 type ProjectVideo = Extract<ProjectMedia, { type: "VIDEO" }>;
@@ -657,7 +624,7 @@ function getClientProjectMediaLayout(
             ? projectSevenMedia
             : projectId === "10"
               ? projectTenMedia
-              : projectNineMedia;
+              : [];
   const layout = createProjectMediaLayout(media);
   clientProjectMediaLayouts.set(cacheKey, layout);
   return layout;
